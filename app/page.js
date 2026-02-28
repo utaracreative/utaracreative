@@ -393,7 +393,7 @@ export default function HomePage() {
                                                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
                                                 <div style={{ position: 'absolute', top: 'calc(50% - 45px)', left: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
                                                 <div style={{ position: 'absolute', top: 'calc(50% - 45px)', right: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
-                                                <iframe src={igEmbedUrl} width="100%" height="100%" frameBorder="0" scrolling="no" allowTransparency="true" allowFullScreen style={{ objectFit: 'cover' }}></iframe>
+                                                <iframe loading="lazy" src={igEmbedUrl} width="100%" height="100%" frameBorder="0" scrolling="no" allowTransparency="true" allowFullScreen style={{ objectFit: 'cover' }}></iframe>
                                             </div>
                                         ) : isYt ? (
                                             <div style={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -401,7 +401,7 @@ export default function HomePage() {
                                                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
                                                 <div style={{ position: 'absolute', top: 'calc(50% - 45px)', left: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
                                                 <div style={{ position: 'absolute', top: 'calc(50% - 45px)', right: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
-                                                <iframe src={ytEmbedUrl} width="100%" height="100%" frameBorder="0" allowFullScreen style={{ objectFit: 'cover' }}></iframe>
+                                                <iframe loading="lazy" src={ytEmbedUrl} width="100%" height="100%" frameBorder="0" allowFullScreen style={{ objectFit: 'cover' }}></iframe>
                                             </div>
                                         ) : (
                                             <video src={actualSrc} controls playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -432,13 +432,13 @@ export default function HomePage() {
                 >
                     <div className="member-results-grid">
                         <div className="member-result-card">
-                            <Image priority={true} src="/member1.jpg" alt="Bukti View Member 1" width={800} height={1422} className="member-img" />
+                            <Image loading="lazy" src="/member1.jpg" alt="Bukti View Member 1" width={800} height={1422} className="member-img" />
                         </div>
                         <div className="member-result-card">
-                            <Image priority={true} src="/member2.jpg" alt="Bukti View Member 2" width={800} height={1422} className="member-img" />
+                            <Image loading="lazy" src="/member2.jpg" alt="Bukti View Member 2" width={800} height={1422} className="member-img" />
                         </div>
                         <div className="member-result-card">
-                            <Image priority={true} src="/member3.jpg" alt="Bukti View Member 3" width={800} height={1422} className="member-img" />
+                            <Image loading="lazy" src="/member3.jpg" alt="Bukti View Member 3" width={800} height={1422} className="member-img" />
                         </div>
                     </div>
                 </div>
