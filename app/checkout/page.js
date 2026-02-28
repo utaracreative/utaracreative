@@ -103,7 +103,7 @@ export default function CheckoutPage() {
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
                             <div style={{ textDecoration: 'line-through', color: 'var(--muted)', fontSize: '.82rem' }}>{fmtRp(pricing.hargaAsli)}</div>
-                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.4rem', background: 'linear-gradient(135deg, var(--clay-orange), var(--clay-red))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', lineHeight: 1.1 }}>{fmtRp(pricing.hargaPromo)}.xxx</div>
+                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.4rem', background: 'linear-gradient(135deg, var(--clay-orange), var(--clay-red))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', lineHeight: 1.1 }}>{fmtRp(pricing.hargaPromo)}</div>
                             <div style={{ fontSize: '.7rem', color: 'var(--clay-green)', fontWeight: 800 }}>+ kode unik</div>
                         </div>
                     </div>
