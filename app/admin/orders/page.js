@@ -161,7 +161,7 @@ export default function AdminOrdersPage() {
                                     <td><span className={`badge badge-${o.status}`}>{o.status}</span></td>
                                     <td>
                                         {o.paymentProofUrl
-                                            ? <a href={o.paymentProofUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clay-orange)', fontWeight: 700, fontSize: '.78rem' }}>📎 Lihat</a>
+                                            ? <button onClick={() => { setModal(o); setResendEmail(o.email); }} style={{ background: 'none', border: 'none', color: 'var(--clay-orange)', fontWeight: 700, fontSize: '.78rem', cursor: 'pointer', padding: 0 }}>📎 Lihat</button>
                                             : <span style={{ color: 'var(--muted)', fontSize: '.78rem' }}>-</span>
                                         }
                                     </td>
@@ -230,7 +230,10 @@ export default function AdminOrdersPage() {
                             ))}
                         </div>
                         {modal.paymentProofUrl && (
-                            <a href={modal.paymentProofUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 16, color: 'var(--clay-orange)', fontWeight: 700, fontSize: '.88rem' }}>📎 Lihat Bukti Transfer</a>
+                            <div style={{ marginTop: 16 }}>
+                                <p style={{ fontWeight: 700, fontSize: '.88rem', marginBottom: 8, color: 'var(--text)' }}>📎 Bukti Transfer</p>
+                                <img src={modal.paymentProofUrl} alt="Bukti Transfer" style={{ width: '100%', borderRadius: 12, border: '1px solid rgba(0,0,0,.08)', objectFit: 'contain', maxHeight: 400, background: '#f8f8f8' }} />
+                            </div>
                         )}
 
                         {/* Resend email */}
