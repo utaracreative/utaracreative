@@ -91,7 +91,7 @@ export default function HomePage() {
 
     const [statsVisible, setStatsVisible] = useState(false);
     const [customVideos, setCustomVideos] = useState(['', '', '']);
-    const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 23, seatTotal: 50, namaKelas: 'Kelas AI Konten Viral + FB PRO', badgeText: '🔥 Harga Perdana , Hemat 80%' });
+    const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 23, seatTotal: 50, namaKelas: 'Kelas AI Konten Viral + FB PRO', badgeText: '🔥 Harga Perdana , Hemat 80%', waAdmin: '6281234567890' });
     const [testiIndex, setTestiIndex] = useState(0);
     const popupIndexRef = useRef(0);
     const statsRef = useRef(null);
@@ -114,6 +114,7 @@ export default function HomePage() {
                     seatTotal: s.seatTotal ? Number(s.seatTotal) : prev.seatTotal,
                     namaKelas: s.namaKelas || prev.namaKelas,
                     badgeText: s.badgeText || prev.badgeText,
+                    waAdmin: s.waAdmin || prev.waAdmin,
                 }));
             }).catch(() => { });
     }, []);
@@ -757,7 +758,7 @@ export default function HomePage() {
                     {/* Legal & Trust */}
                     <div className="footer-col">
                         <div className="footer-col-title">Dukungan</div>
-                        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" className="footer-link" style={{ color: '#25D366', fontWeight: 700 }}>
+                        <a href={`https://wa.me/${pricing.waAdmin}`} target="_blank" rel="noopener noreferrer" className="footer-link" style={{ color: '#25D366', fontWeight: 700 }}>
                             💬 Chat WhatsApp
                         </a>
                         <span className="footer-link-plain">Garansi Uang Kembali 7 Hari</span>

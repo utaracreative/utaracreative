@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-const TABS = ['Pixel FB', 'Email / SMTP', 'Video Bukti', 'Notifikasi', 'Produk', 'Bank Transfer'];
+const TABS = ['Pixel FB', 'Email / SMTP', 'Video Bukti', 'Notifikasi & CS', 'Produk', 'Bank Transfer'];
 
 export default function AdminSettingsPage() {
     const [tab, setTab] = useState(0);
@@ -314,10 +314,19 @@ export default function AdminSettingsPage() {
                 {/* === NOTIF TAB === */}
                 {tab === 3 && (
                     <div>
-                        <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>🔔 Notifikasi Telegram Bot</h3>
+                        <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>🔔 Notifikasi & WhatsApp CS</h3>
                         <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginBottom: 24 }}>
-                            Dapatkan notifikasi instan via Telegram setiap kali ada orderan baru yang masuk atau berhasil dibayar.
+                            Atur notifikasi Telegram untuk order baru dan WhatsApp Admin untuk dihubungi customer.
                         </p>
+
+                        <div className="form-group" style={{ marginBottom: 24, paddingBottom: 20, borderBottom: '1px solid rgba(0,0,0,.06)' }}>
+                            <label className="form-label">Nomor WhatsApp Admin (CS)</label>
+                            <input className="form-input" placeholder="contoh: 6281234567890" value={settings.waAdmin || ''} onChange={e => set('waAdmin', e.target.value)} />
+                            <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Gunakan format 628... tanpa spasi/plus (+) untuk link tombol homepage & konfirmasi.</p>
+                        </div>
+
+                        <p style={{ fontWeight: 700, fontSize: '.82rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 12 }}>Notifikasi Telegram</p>
+
 
                         <div className="form-group" style={{ marginBottom: 20 }}>
                             <label className="form-label">Telegram Bot Token</label>

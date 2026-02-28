@@ -287,7 +287,7 @@ export default function PaymentPage({ params }) {
                 {/* WhatsApp help */}
                 <div style={{ textAlign: 'center', marginTop: 20, fontSize: '.84rem', color: 'var(--muted)' }}>
                     Ada masalah? &nbsp;
-                    <a href="https://wa.me/628xxxxxxxxxx?text=Halo+UtaraCreative%2C+saya+butuh+bantuan+terkait+order"
+                    <a href={`https://wa.me/${order.waAdmin || '6281234567890'}?text=Halo+UtaraCreative%2C+saya+butuh+bantuan+terkait+order+ID+${order._id}`}
                         style={{ color: 'var(--clay-orange)', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         target="_blank" rel="noopener noreferrer">
                         💬 Chat WhatsApp

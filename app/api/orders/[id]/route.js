@@ -12,7 +12,15 @@ export async function GET(request, { params }) {
         await dbConnect();
         const order = await Order.findById(params.id).lean();
         if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
-        return NextResponse.json({ order });
+
+        let waAdmin = '6281234567890';
+        try {
+            const Settings = (await import('@/lib/models/Settings')).default;
+            const s = await Settings.findOne({ key: 'waAdmin' });
+            if (s && s.value) waAdmin = s.value;
+        } catch { }
+
+        return NextResponse.json({ order: { ...order, waAdmin } });
     } catch (err) {
         return NextResponse.json({ error: 'Server error' }, { status: 500 });
     }
