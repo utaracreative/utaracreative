@@ -1,5 +1,18 @@
+import { Plus_Jakarta_Sans, Nunito } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
+
+const jakarta = Plus_Jakarta_Sans({
+    subsets: ['latin'],
+    display: 'swap',
+    variable: '--font-jakarta'
+});
+
+const nunito = Nunito({
+    subsets: ['latin'],
+    display: 'swap',
+    variable: '--font-nunito'
+});
 
 export const metadata = {
     title: 'UtaraCreative – Kelas AI Konten Viral | Hasilkan Ribuan Dollar dari FB PRO',
@@ -16,15 +29,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="id">
-            <head>
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Nunito:wght@400;600;700;800;900&display=swap"
-                    rel="stylesheet"
-                />
-            </head>
+        <html lang="id" className={`${jakarta.variable} ${nunito.variable}`}>
             <body>
                 <MetaPixel />
                 {children}

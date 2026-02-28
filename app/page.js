@@ -432,13 +432,13 @@ export default function HomePage() {
                 >
                     <div className="member-results-grid">
                         <div className="member-result-card">
-                            <Image src="/member1.jpg" alt="Bukti View Member 1" width={800} height={1422} className="member-img" />
+                            <Image priority={true} src="/member1.jpg" alt="Bukti View Member 1" width={800} height={1422} className="member-img" />
                         </div>
                         <div className="member-result-card">
-                            <Image src="/member2.jpg" alt="Bukti View Member 2" width={800} height={1422} className="member-img" />
+                            <Image priority={true} src="/member2.jpg" alt="Bukti View Member 2" width={800} height={1422} className="member-img" />
                         </div>
                         <div className="member-result-card">
-                            <Image src="/member3.jpg" alt="Bukti View Member 3" width={800} height={1422} className="member-img" />
+                            <Image priority={true} src="/member3.jpg" alt="Bukti View Member 3" width={800} height={1422} className="member-img" />
                         </div>
                     </div>
                 </div>
