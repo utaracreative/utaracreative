@@ -1,0 +1,91 @@
+import { NextResponse } from 'next/server';
+import dbConnect from '@/lib/db';
+import Order from '@/lib/models/Order';
+import Settings from '@/lib/models/Settings';
+import { sendApprovalEmail } from '@/lib/sendEmail';
+import { firePurchaseEvent } from '@/lib/facebookPixel';
+import { verifyToken, getTokenFromCookies } from '@/lib/auth';
+import { cookies } from 'next/headers';
+
+export async function POST(request, { params }) {
+    try {
+        const cookieStore = cookies();
+        if (!verifyToken(getTokenFromCookies(cookieStore))) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        await dbConnect();
+        const order = await Order.findById(params.id);
+        if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+
+        order.status = 'approved';
+        await order.save();
+
+        // Get product link
+        const productLinkSetting = await Settings.findOne({ key: 'productLink' });
+        const productLink = productLinkSetting?.value || '';
+
+        // Send approval email
+        if (!order.emailSent) {
+            const emailResult = await sendApprovalEmail({ order, productLink });
+            if (emailResult.success) {
+                order.emailSent = true;
+                await order.save();
+            }
+        }
+
+        // Fire Facebook Pixel
+        if (!order.pixelEventFired) {
+            const [pixelIdSetting, tokenSetting, testCodeSetting] = await Promise.all([
+                Settings.findOne({ key: 'pixelId' }),
+                Settings.findOne({ key: 'pixelAccessToken' }),
+                Settings.findOne({ key: 'pixelTestEventCode' }),
+            ]);
+            await firePurchaseEvent({
+                order,
+                pixelId: pixelIdSetting?.value,
+                accessToken: tokenSetting?.value,
+                testEventCode: testCodeSetting?.value,
+            });
+            order.pixelEventFired = true;
+            await order.save();
+        }
+
+        // Telegram Notification
+        const [botTokenSetting, chatIdSetting] = await Promise.all([
+            Settings.findOne({ key: 'telegramBotToken' }),
+            Settings.findOne({ key: 'telegramChatId' })
+        ]);
+
+        const botToken = botTokenSetting?.value;
+        const chatId = chatIdSetting?.value;
+
+        if (botToken && chatId) {
+            try {
+                const text = `🎉 *ORDER BERHASIL DIBAYAR* 🎉\n\n` +
+                    `👤 *Nama:* ${order.name}\n` +
+                    `📧 *Email:* ${order.email}\n` +
+                    `📱 *WA:* ${order.phone}\n` +
+                    `💰 *Total:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n` +
+                    `🆔 *Order ID:* \`${order._id}\``;
+
+                await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: text,
+                        parse_mode: 'Markdown'
+                    }),
+                });
+            } catch (err) {
+                console.error('[Telegram Error]', err);
+            }
+        }
+
+        return NextResponse.json({ success: true, order });
+    } catch (err) {
+        console.error(err);
+        return NextResponse.json({ error: 'Server error' }, { status: 500 });
+    }
+}

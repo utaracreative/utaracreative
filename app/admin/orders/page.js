@@ -1,0 +1,271 @@
+'use client';
+import { useEffect, useState } from 'react';
+
+const STATUS_OPTIONS = ['all', 'pending', 'approved', 'rejected'];
+
+export default function AdminOrdersPage() {
+    const [orders, setOrders] = useState([]);
+    const [total, setTotal] = useState(0);
+    const [status, setStatus] = useState('all');
+    const [page, setPage] = useState(1);
+    const [loading, setLoading] = useState(true);
+    const [selected, setSelected] = useState([]);
+    const [bulkLoading, setBulkLoading] = useState(false);
+    const [modal, setModal] = useState(null);
+    const [resendEmail, setResendEmail] = useState('');
+    const [resendLoading, setResendLoading] = useState(false);
+    const [toast, setToast] = useState('');
+
+    const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
+
+    const fetchOrders = async () => {
+        setLoading(true);
+        try {
+            const res = await fetch(`/api/orders?status=${status}&page=${page}&limit=20`);
+            if (res.status === 401) { window.location.href = '/admin/login'; return; }
+            const data = await res.json();
+            setOrders(data.orders || []);
+            setTotal(data.total || 0);
+        } catch { }
+        setLoading(false);
+    };
+
+    useEffect(() => { setSelected([]); fetchOrders(); }, [status, page]);
+
+    const handleApprove = async (id) => {
+        await fetch(`/api/orders/${id}/approve`, { method: 'POST' });
+        showToast('✅ Order diapprove! Email terkirim.'); fetchOrders();
+    };
+
+    const handleReject = async (id) => {
+        if (!confirm('Yakin reject order ini?')) return;
+        await fetch(`/api/orders/${id}/reject`, { method: 'POST' });
+        showToast('❌ Order ditolak.'); fetchOrders();
+    };
+
+    const handleDelete = async (id) => {
+        if (!confirm('Yakin hapus order ini?')) return;
+        await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+        showToast('🗑️ Order dihapus.'); fetchOrders();
+    };
+
+    const handleBulk = async (action) => {
+        if (!selected.length) return;
+        if (!confirm(`${action.toUpperCase()} ${selected.length} order?`)) return;
+        setBulkLoading(true);
+        try {
+            const res = await fetch('/api/orders/bulk', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, ids: selected }),
+            });
+            const data = await res.json();
+            showToast(`✅ Berhasil: ${data.success} order`);
+            setSelected([]); fetchOrders();
+        } catch { }
+        setBulkLoading(false);
+    };
+
+    const handleResendEmail = async () => {
+        setResendLoading(true);
+        try {
+            const res = await fetch(`/api/orders/${modal._id}/resend-email`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: resendEmail || modal.email }),
+            });
+            const d = await res.json();
+            if (d.success) showToast('📧 Email berhasil dikirim!');
+            else showToast('⚠️ Gagal kirim email: ' + d.error);
+        } catch { }
+        setResendLoading(false);
+    };
+
+    const toggleSelect = (id) => setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+    const toggleAll = () => setSelected(selected.length === orders.length ? [] : orders.map(o => o._id));
+
+    const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-';
+
+    return (
+        <>
+            <div className="admin-header">
+                <div>
+                    <div className="admin-title">Orders</div>
+                    <div className="admin-subtitle">Total {total} order</div>
+                </div>
+            </div>
+
+            {/* Filters */}
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+                {STATUS_OPTIONS.map(s => (
+                    <button
+                        key={s}
+                        onClick={() => { setStatus(s); setPage(1); }}
+                        style={{
+                            padding: '8px 18px', borderRadius: 100, border: '2px solid', cursor: 'pointer',
+                            fontFamily: 'inherit', fontWeight: 700, fontSize: '.82rem',
+                            background: status === s ? 'var(--clay-orange)' : '#fff',
+                            color: status === s ? '#fff' : 'var(--muted)',
+                            borderColor: status === s ? 'var(--clay-orange)' : 'rgba(0,0,0,.08)',
+                            boxShadow: status === s ? '0 3px 0 rgba(255,159,67,.3)' : '0 2px 0 rgba(0,0,0,.06)',
+                        }}
+                    >
+                        {s === 'all' ? 'Semua' : s.charAt(0).toUpperCase() + s.slice(1)}
+                    </button>
+                ))}
+            </div>
+
+            {/* Bulk Actions */}
+            {selected.length > 0 && (
+                <div style={{ display: 'flex', gap: 8, marginBottom: 12, padding: '12px 16px', background: '#fff', borderRadius: 14, border: '2px solid rgba(77,150,255,.2)', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span style={{ fontWeight: 700, fontSize: '.88rem', color: 'var(--clay-blue)' }}>🔲 {selected.length} dipilih</span>
+                    <button className="action-btn action-approve" onClick={() => handleBulk('approve')} disabled={bulkLoading}>✅ Approve Semua</button>
+                    <button className="action-btn action-reject" onClick={() => handleBulk('reject')} disabled={bulkLoading}>❌ Reject Semua</button>
+                    <button className="action-btn action-delete" onClick={() => handleBulk('delete')} disabled={bulkLoading}>🗑️ Hapus Semua</button>
+                    <button onClick={() => setSelected([])} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: '.82rem', fontWeight: 600 }}>✕ Reset</button>
+                </div>
+            )}
+
+            <div className="admin-table-wrap">
+                <div style={{ overflowX: 'auto' }}>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" checked={selected.length === orders.length && orders.length > 0} onChange={toggleAll} /></th>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>WhatsApp</th>
+                                <th>Nominal</th>
+                                <th>Bank</th>
+                                <th>Status</th>
+                                <th>Bukti</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {loading && (
+                                <tr><td colSpan={10} style={{ textAlign: 'center', padding: 32 }}>⏳ Memuat...</td></tr>
+                            )}
+                            {!loading && orders.length === 0 && (
+                                <tr><td colSpan={10} style={{ textAlign: 'center', padding: 32, color: 'var(--muted)' }}>Tidak ada order</td></tr>
+                            )}
+                            {orders.map(o => (
+                                <tr key={o._id}>
+                                    <td><input type="checkbox" checked={selected.includes(o._id)} onChange={() => toggleSelect(o._id)} /></td>
+                                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{o.name}</td>
+                                    <td style={{ fontSize: '.82rem' }}>{o.email}</td>
+                                    <td style={{ fontSize: '.82rem' }}>{o.phone}</td>
+                                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Rp {o.totalAmount?.toLocaleString('id-ID')}</td>
+                                    <td style={{ fontSize: '.82rem', whiteSpace: 'nowrap' }}>{o.bankName}</td>
+                                    <td><span className={`badge badge-${o.status}`}>{o.status}</span></td>
+                                    <td>
+                                        {o.paymentProofUrl
+                                            ? <a href={o.paymentProofUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--clay-orange)', fontWeight: 700, fontSize: '.78rem' }}>📎 Lihat</a>
+                                            : <span style={{ color: 'var(--muted)', fontSize: '.78rem' }}>-</span>
+                                        }
+                                    </td>
+                                    <td style={{ fontSize: '.78rem', whiteSpace: 'nowrap' }}>{fmtDate(o.createdAt)}</td>
+                                    <td>
+                                        <div style={{ display: 'flex', gap: 4 }}>
+                                            <button className="action-btn action-info" onClick={() => { setModal(o); setResendEmail(o.email); }}>👁</button>
+                                            {o.status === 'pending' && (
+                                                <>
+                                                    <button className="action-btn action-approve" onClick={() => handleApprove(o._id)}>✅</button>
+                                                    <button className="action-btn action-reject" onClick={() => handleReject(o._id)}>❌</button>
+                                                </>
+                                            )}
+                                            <button className="action-btn action-delete" onClick={() => handleDelete(o._id)}>🗑</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Pagination */}
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '16px' }}>
+                    {Array.from({ length: Math.ceil(total / 20) }, (_, i) => i + 1).map(p => (
+                        <button
+                            key={p}
+                            onClick={() => setPage(p)}
+                            style={{
+                                width: 36, height: 36, borderRadius: 10, border: '2px solid',
+                                cursor: 'pointer', fontWeight: 700, fontFamily: 'inherit', fontSize: '.85rem',
+                                background: page === p ? 'var(--clay-orange)' : '#fff',
+                                color: page === p ? '#fff' : 'var(--muted)',
+                                borderColor: page === p ? 'var(--clay-orange)' : 'rgba(0,0,0,.08)',
+                            }}
+                        >{p}</button>
+                    ))}
+                </div>
+            </div>
+
+            {/* Detail Modal */}
+            {modal && (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={() => setModal(null)}>
+                    <div style={{ background: '#fff', borderRadius: 24, padding: 32, maxWidth: 520, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,.2)', maxHeight: '90vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                            <h3 style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.2rem' }}>Detail Order</h3>
+                            <button onClick={() => setModal(null)} style={{ background: 'none', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: 'var(--muted)' }}>✕</button>
+                        </div>
+                        <div style={{ display: 'grid', gap: 10 }}>
+                            {[
+                                ['ID', modal._id?.toString().slice(-8).toUpperCase()],
+                                ['Nama', modal.name],
+                                ['Email', modal.email],
+                                ['WhatsApp', modal.phone],
+                                ['Bank', modal.bankName],
+                                ['Rekening', modal.bankNumber],
+                                ['Atas Nama', modal.bankHolder],
+                                ['Nominal', `Rp ${modal.totalAmount?.toLocaleString('id-ID')} (kode: +${modal.uniqueCode})`],
+                                ['Status', modal.status],
+                                ['Tanggal', fmtDate(modal.createdAt)],
+                            ].map(([k, v]) => (
+                                <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,.05)', fontSize: '.88rem' }}>
+                                    <span style={{ color: 'var(--muted)', fontWeight: 600 }}>{k}</span>
+                                    <span style={{ fontWeight: 700 }}>{v}</span>
+                                </div>
+                            ))}
+                        </div>
+                        {modal.paymentProofUrl && (
+                            <a href={modal.paymentProofUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 16, color: 'var(--clay-orange)', fontWeight: 700, fontSize: '.88rem' }}>📎 Lihat Bukti Transfer</a>
+                        )}
+
+                        {/* Resend email */}
+                        <div style={{ marginTop: 20, padding: '16px', background: '#fff0e8', borderRadius: 14 }}>
+                            <p style={{ fontWeight: 700, fontSize: '.88rem', marginBottom: 8 }}>📧 Kirim Ulang Email Akses</p>
+                            <input
+                                type="email"
+                                className="form-input"
+                                value={resendEmail}
+                                onChange={e => setResendEmail(e.target.value)}
+                                style={{ marginBottom: 8 }}
+                                placeholder="Email penerima"
+                            />
+                            <button className="action-btn action-email" onClick={handleResendEmail} disabled={resendLoading} style={{ width: '100%', justifyContent: 'center', padding: '10px 0' }}>
+                                {resendLoading ? '⏳ Mengirim...' : '📤 Kirim Email'}
+                            </button>
+                        </div>
+
+                        {/* Quick actions */}
+                        {modal.status === 'pending' && (
+                            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+                                <button className="action-btn action-approve" style={{ flex: 1, justifyContent: 'center', padding: '12px 0' }} onClick={() => { handleApprove(modal._id); setModal(null); }}>✅ Approve</button>
+                                <button className="action-btn action-reject" style={{ flex: 1, justifyContent: 'center', padding: '12px 0' }} onClick={() => { handleReject(modal._id); setModal(null); }}>❌ Reject</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* Toast */}
+            {toast && (
+                <div style={{ position: 'fixed', bottom: 24, right: 24, background: '#1a1a2e', color: '#fff', padding: '14px 22px', borderRadius: 14, fontWeight: 700, fontSize: '.9rem', boxShadow: '0 8px 32px rgba(0,0,0,.3)', zIndex: 9999, animation: 'popupIn .3s ease' }}>
+                    {toast}
+                </div>
+            )}
+        </>
+    );
+}
