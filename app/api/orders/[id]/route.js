@@ -4,6 +4,9 @@ import Order from '@/lib/models/Order';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
 
+// Allow larger payloads just in case
+export const maxDuration = 60;
+
 export async function GET(request, { params }) {
     try {
         await dbConnect();
@@ -38,13 +41,13 @@ export async function PATCH(request, { params }) {
 
                 if (botToken && chatId) {
                     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-                    const proofLink = baseUrl + order.paymentProofUrl;
+                    const dashboardLink = `${baseUrl}/admin/orders`;
 
                     const text = `📎 *BUKTI TRANSFER DIUPLOAD* 📎\n\n` +
                         `👤 *Nama:* ${order.name}\n` +
                         `💰 *Tagihan:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n` +
                         `🆔 *Order ID:* \`${order._id}\`\n\n` +
-                        `Cek admin panel untuk verifikasi.`;
+                        `Cek admin panel untuk verifikasi:\n${dashboardLink}`;
 
                     fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
                         method: 'POST',
