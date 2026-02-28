@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
-import path from 'path';
-import fs from 'fs/promises';
+
 
 // Max file size 5MB in bytes
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -29,20 +28,8 @@ export async function POST(request) {
 
         // With quality 40, max width 500px, and max effort, webp usually hits ~10-30kb.
 
-        const fileName = `proof-${Date.now()}-${Math.floor(Math.random() * 1000)}.webp`;
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-
-        // Ensure directory exists
-        try {
-            await fs.access(uploadDir);
-        } catch {
-            await fs.mkdir(uploadDir, { recursive: true });
-        }
-
-        const filePath = path.join(uploadDir, fileName);
-        await fs.writeFile(filePath, compressedBuffer);
-
-        const fileUrl = `/uploads/${fileName}`;
+        const base64Image = compressedBuffer.toString('base64');
+        const fileUrl = `data:image/webp;base64,${base64Image}`;
 
         return NextResponse.json({ success: true, url: fileUrl });
     } catch (err) {
