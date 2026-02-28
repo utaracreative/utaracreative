@@ -4,6 +4,8 @@ import BankAccount from '@/lib/models/BankAccount';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
 
+export const dynamic = 'force-dynamic';
+
 // Admin endpoint: returns ALL banks (including inactive)
 export async function GET() {
     try {

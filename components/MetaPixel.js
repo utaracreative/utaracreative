@@ -1,9 +1,9 @@
 'use client';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Script from 'next/script';
 
-export default function MetaPixel() {
+function MetaPixelContent() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const [pixelId, setPixelId] = useState('');
@@ -60,5 +60,13 @@ export default function MetaPixel() {
                 fbq('init', '${pixelId}');
             `}
         </Script>
+    );
+}
+
+export default function MetaPixel() {
+    return (
+        <Suspense fallback={null}>
+            <MetaPixelContent />
+        </Suspense>
     );
 }
