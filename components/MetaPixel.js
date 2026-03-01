@@ -9,8 +9,8 @@ function MetaPixelContent() {
     const [pixelId, setPixelId] = useState('');
 
     useEffect(() => {
-        // Fetch Pixel ID from settings
-        fetch('/api/settings')
+        // Fetch Pixel ID from public settings
+        fetch('/api/public-settings')
             .then(res => res.json())
             .then(data => {
                 if (data.settings?.pixelId) {
@@ -32,9 +32,9 @@ function MetaPixelContent() {
         // Must run after fbq is defined
         setTimeout(() => {
             if (typeof window.fbq === 'function') {
-                if (pathname === '/') {
-                    window.fbq('track', 'PageView');
-                } else if (pathname === '/checkout') {
+                window.fbq('track', 'PageView');
+
+                if (pathname === '/checkout') {
                     window.fbq('track', 'AddToCart');
                 }
                 // 'InitiateCheckout' will be handled on button click

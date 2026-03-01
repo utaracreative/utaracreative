@@ -81,6 +81,31 @@ export default function AdminOrdersPage() {
         setResendLoading(false);
     };
 
+    const handleWA = (order) => {
+        let phone = order.phone?.replace(/\D/g, '') || '';
+        if (phone.startsWith('0')) phone = '62' + phone.substring(1);
+        let msg = '';
+        if (order.status === 'pending') {
+            const pendingMessages = [
+                `Halo kak ${order.name},\n\nKami melihat ada pesanan baru atas nama kakak. Mohon segera selesaikan pembayaran sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}* ke rekening:\n\nBank: ${order.bankName}\nNo. Rek: ${order.bankNumber}\nA.N: ${order.bankHolder}\n\nAgar akses bisa langsung kami kirimkan. Ditunggu bukti transfernya ya kak! 🙏\n\nTerima kasih.`,
+
+                `Selamat pagi/siang/sore kak ${order.name}! 👋\n\nPesanan kakak sudah masuk di sistem kami. Untuk memprosesnya, silakan lakukan transfer senilai *Rp ${order.totalAmount?.toLocaleString('id-ID')}* ke:\n\n💳 ${order.bankName}\n🔢 ${order.bankNumber}\n👤 ${order.bankHolder}\n\nKalau sudah transfer, boleh minta tolong kirimkan buktinya ke sini ya kak. Terima kasih banyak!`,
+
+                `Halo kak ${order.name},\n\nTerima kasih sudah order! Pesanan kakak sedang menunggu pembayaran sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}*.\n\nSilakan transfer ke rekening berikut:\nBank: ${order.bankName}\nRekening: ${order.bankNumber}\nAtas Nama: ${order.bankHolder}\n\nJika kakak butuh bantuan atau sudah melakukan transfer, silakan balas pesan ini ya. Semoga harinya menyenangkan! ✨`
+            ];
+
+            // Pilih satu pesan secara random
+            const randomIndex = Math.floor(Math.random() * pendingMessages.length);
+            msg = pendingMessages[randomIndex];
+
+        } else if (order.status === 'approved') {
+            msg = `Halo kak ${order.name},\n\nTerima kasih! Pembayaran kakak sudah kami terima dan pesanan telah berhasil diproses. Detail akses telah dikirimkan ke email *${order.email}*.\n\nJika ada kesulitan atau pertanyaan lebih lanjut, silakan balas pesan ini.\n\nSalam`;
+        } else {
+            msg = `Halo kak ${order.name}, mengenai pesanan kakak...`;
+        }
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
     const toggleSelect = (id) => setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
     const toggleAll = () => setSelected(selected.length === orders.length ? [] : orders.map(o => o._id));
 
@@ -168,7 +193,8 @@ export default function AdminOrdersPage() {
                                     <td style={{ fontSize: '.78rem', whiteSpace: 'nowrap' }}>{fmtDate(o.createdAt)}</td>
                                     <td>
                                         <div style={{ display: 'flex', gap: 4 }}>
-                                            <button className="action-btn action-info" onClick={() => { setModal(o); setResendEmail(o.email); }}>👁</button>
+                                            <button className="action-btn action-info" onClick={() => { setModal(o); setResendEmail(o.email); }} title="Detail">👁</button>
+                                            <button className="action-btn" onClick={() => handleWA(o)} style={{ background: '#e8f5e9', color: '#2e7d32', border: '1px solid rgba(46,125,50,.2)' }} title="Follow Up WA">💬</button>
                                             {o.status === 'pending' && (
                                                 <>
                                                     <button className="action-btn action-approve" onClick={() => handleApprove(o._id)}>✅</button>
@@ -235,6 +261,21 @@ export default function AdminOrdersPage() {
                                 <img src={modal.paymentProofUrl} alt="Bukti Transfer" style={{ width: '100%', borderRadius: 12, border: '1px solid rgba(0,0,0,.08)', objectFit: 'contain', maxHeight: 400, background: '#f8f8f8' }} />
                             </div>
                         )}
+
+                        {/* WhatsApp Follow Up Button */}
+                        <div style={{ marginTop: 20 }}>
+                            <button
+                                onClick={() => handleWA(modal)}
+                                style={{
+                                    width: '100%', padding: '12px 0', background: '#25D366', color: '#fff',
+                                    border: 'none', borderRadius: 12, fontWeight: 800, fontSize: '1rem',
+                                    cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                                    boxShadow: '0 4px 12px rgba(37, 211, 102, 0.3)'
+                                }}
+                            >
+                                💬 Follow Up via WhatsApp
+                            </button>
+                        </div>
 
                         {/* Resend email */}
                         <div style={{ marginTop: 20, padding: '16px', background: '#fff0e8', borderRadius: 14 }}>

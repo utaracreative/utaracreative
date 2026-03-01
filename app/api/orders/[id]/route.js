@@ -57,7 +57,7 @@ export async function PATCH(request, { params }) {
                         `🆔 *Order ID:* \`${order._id}\`\n\n` +
                         `Cek admin panel untuk verifikasi:\n${dashboardLink}`;
 
-                    fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -65,7 +65,7 @@ export async function PATCH(request, { params }) {
                             text: text,
                             parse_mode: 'Markdown'
                         }),
-                    }).catch(err => console.error('[Telegram Proof Notif Error]', err));
+                    });
                 }
             } catch (err) {
                 console.error('[Telegram Logic Error PATCH]', err);

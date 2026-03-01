@@ -5,7 +5,7 @@ import Settings from '@/lib/models/Settings';
 // Public keys safe to expose to anyone visiting the landing page
 const PUBLIC_KEYS = [
     'hargaAsli', 'hargaPromo', 'seatTersisa', 'seatTotal', 'namaKelas', 'badgeText',
-    'video1Url', 'video2Url', 'video3Url'
+    'video1Url', 'video2Url', 'video3Url', 'pixelId'
 ];
 
 export async function GET() {

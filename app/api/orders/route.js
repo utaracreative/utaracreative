@@ -67,8 +67,8 @@ export async function POST(request) {
                     `💰 *Total Tagihan:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n` +
                     `🆔 *Order ID:* \`${order._id}\``;
 
-                // Send background fetch without await so it doesn't block the response
-                fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                // Await the fetch so Vercel doesn't kill the background process
+                await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -76,7 +76,7 @@ export async function POST(request) {
                         text: text,
                         parse_mode: 'Markdown'
                     }),
-                }).catch(err => console.error('[Telegram Error]', err));
+                });
             }
         } catch (err) {
             console.error('[Telegram Logic Error]', err);

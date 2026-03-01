@@ -29,8 +29,16 @@ export default function CheckoutPage() {
         e.preventDefault();
         setError('');
 
-        if (typeof window !== 'undefined' && window.fbq) {
-            window.fbq('track', 'InitiateCheckout');
+        if (typeof window !== 'undefined') {
+            const checkFbq = setInterval(() => {
+                if (window.fbq) {
+                    window.fbq('track', 'InitiateCheckout');
+                    clearInterval(checkFbq);
+                }
+            }, 100);
+
+            // Timeout after 3 seconds so it doesn't run forever
+            setTimeout(() => clearInterval(checkFbq), 3000);
         }
         if (!form.name || !form.email || !form.phone || !form.bankId) {
             setError('Semua field harus diisi.');
