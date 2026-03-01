@@ -32,6 +32,15 @@ export async function POST(request) {
         const uniqueCode = generateUniqueCode();
         const totalAmount = baseAmount + uniqueCode;
 
+        // Extract client info for Facebook CAPI
+        const userAgent = request.headers.get('user-agent') || '';
+        const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
+
+        // Extract _fbp and _fbc cookies
+        const cookieStore = cookies();
+        const fbp = cookieStore.get('_fbp')?.value || '';
+        const fbc = cookieStore.get('_fbc')?.value || '';
+
         const order = await Order.create({
             name,
             email,
@@ -43,6 +52,10 @@ export async function POST(request) {
             bankName: bank.bankName,
             bankNumber: bank.accountNumber,
             bankHolder: bank.accountHolder,
+            clientIp,
+            userAgent,
+            fbp,
+            fbc,
         });
 
         // Send Pending Payment Email (async)
