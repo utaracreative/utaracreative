@@ -1409,11 +1409,10 @@ footer a {
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
-  position: sticky;
-  top: 0;
   height: 100vh;
   overflow-y: auto;
   box-shadow: 2px 0 12px rgba(0, 0, 0, .05);
+  position: relative;
 }
 
 .admin-sidebar-logo {

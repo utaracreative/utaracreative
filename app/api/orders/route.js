@@ -21,6 +21,37 @@ export async function POST(request) {
             return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 });
         }
 
+        // Extract client info for IP rate limiting and Facebook CAPI
+        const userAgent = request.headers.get('user-agent') || '';
+        const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
+
+        // Anti-Spam: 1. IP Rate Limiting (Hard Limit) - Max 3 orders per IP per hour
+        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+        const recentOrdersFromIp = await Order.countDocuments({
+            clientIp,
+            createdAt: { $gte: oneHourAgo }
+        });
+
+        if (recentOrdersFromIp >= 3) {
+            return NextResponse.json(
+                { error: 'Terlalu banyak pesanan dari perangkat ini. Silakan coba lagi sebentar lagi.' },
+                { status: 429 }
+            );
+        }
+
+        // Anti-Spam: 2. Pending Order Restriction (Soft Limit) - Prevent if a pending order exists for email/phone
+        const existingPendingOrder = await Order.findOne({
+            $or: [{ email }, { phone }],
+            status: 'pending'
+        });
+
+        if (existingPendingOrder) {
+            return NextResponse.json(
+                { error: 'Anda masih memiliki pesanan yang belum dibayar. Silakan selesaikan pembayaran sebelumnya.' },
+                { status: 400 }
+            );
+        }
+
         const bank = await BankAccount.findById(bankId);
         if (!bank || !bank.isActive) {
             return NextResponse.json({ error: 'Bank tidak ditemukan' }, { status: 400 });
@@ -31,10 +62,6 @@ export async function POST(request) {
         const baseAmount = st && st.hargaPromo ? Number(st.hargaPromo) : 99000;
         const uniqueCode = generateUniqueCode();
         const totalAmount = baseAmount + uniqueCode;
-
-        // Extract client info for Facebook CAPI
-        const userAgent = request.headers.get('user-agent') || '';
-        const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
 
         // Extract _fbp and _fbc cookies
         const cookieStore = cookies();
