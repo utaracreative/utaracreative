@@ -82,7 +82,7 @@ export default function AdminOrdersPage() {
     };
 
     const handleWA = (order) => {
-        let phone = order.phone?.replace(/\D/g, '') || '';
+        let phone = String(order.phone || '').replace(/\D/g, '');
         if (phone.startsWith('0')) phone = '62' + phone.substring(1);
         let msg = '';
         if (order.status === 'pending') {
