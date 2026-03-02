@@ -34,7 +34,7 @@ export default function AdminLayout({ children }) {
     const closeDrawer = () => setDrawerOpen(false);
 
     const SidebarContent = () => (
-        <nav className="admin-nav">
+        <div className="admin-nav">
             {NAV.map(item => (
                 <Link
                     key={item.href}
@@ -59,7 +59,7 @@ export default function AdminLayout({ children }) {
                 <span className="admin-nav-icon">🚪</span>
                 Logout
             </button>
-        </nav>
+        </div>
     );
 
     return (
