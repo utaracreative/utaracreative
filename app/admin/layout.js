@@ -63,7 +63,7 @@ export default function AdminLayout({ children }) {
     );
 
     return (
-        <div style={{ display: 'flex', minHeight: '100vh', background: '#f4f3ff', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#f8f9fa', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
 
             {/* Desktop Sidebar — only when not mobile */}
             {!isMobile && (
@@ -75,7 +75,7 @@ export default function AdminLayout({ children }) {
             )}
 
             {/* Right side wrapper */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflowY: 'auto' }}>
 
                 {/* Mobile Top Bar — only on mobile */}
                 {isMobile && (
