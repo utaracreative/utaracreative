@@ -28,13 +28,21 @@ export async function GET(request, { params }) {
 
 export async function PATCH(request, { params }) {
     try {
-        const cookieStore = cookies();
-        if (!verifyToken(getTokenFromCookies(cookieStore))) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
         await dbConnect();
         const body = await request.json();
+
+        // Allow public update ONLY for paymentProofUrl (buyer uploading proof)
+        // All other fields require admin auth
+        const isProofUpload = Object.keys(body).length === 1 && body.paymentProofUrl !== undefined;
+        if (!isProofUpload) {
+            const cookieStore = cookies();
+            if (!verifyToken(getTokenFromCookies(cookieStore))) {
+                return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+            }
+        }
+
         const order = await Order.findByIdAndUpdate(params.id, body, { new: true });
+        if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 
         // If proof uploaded, send telegram notification
         if (body.paymentProofUrl && order) {
@@ -51,18 +59,36 @@ export async function PATCH(request, { params }) {
                     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
                     const dashboardLink = `${baseUrl}/admin/orders`;
 
-                    const text = `📎 *BUKTI TRANSFER DIUPLOAD* 📎\n\n` +
-                        `👤 *Nama:* ${order.name}\n` +
-                        `💰 *Tagihan:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n` +
-                        `🆔 *Order ID:* \`${order._id}\`\n\n` +
-                        `Cek admin panel untuk verifikasi:\n${dashboardLink}`;
+                    const now = new Date().toLocaleString('id-ID', {
+                        timeZone: 'Asia/Makassar',
+                        day: '2-digit', month: 'short', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+
+                    const text = [
+                        `📸 *BUKTI TRANSFER DIUPLOAD!*`,
+                        `━━━━━━━━━━━━━━━━━━━━`,
+                        ``,
+                        `👤 *Nama:* ${order.name}`,
+                        `📧 *Email:* ${order.email}`,
+                        ``,
+                        `💰 *Tagihan:* \`Rp ${order.totalAmount.toLocaleString('id-ID')}\``,
+                        `🏦 *Bank:* ${order.bankName}`,
+                        ``,
+                        `━━━━━━━━━━━━━━━━━━━━`,
+                        `🆔 \`${order._id}\``,
+                        `🕐 ${now} WITA`,
+                        ``,
+                        `✅ *Segera verifikasi di admin panel:*`,
+                        `👉 ${dashboardLink}`,
+                    ].join('\n');
 
                     await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             chat_id: chatId,
-                            text: text,
+                            text,
                             parse_mode: 'Markdown'
                         }),
                     });

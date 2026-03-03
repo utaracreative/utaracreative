@@ -58,8 +58,8 @@ export async function POST(request) {
         }
 
         // Check dynamic price from DB, otherwise default to 99000
-        const st = await Settings.findOne({});
-        const baseAmount = st && st.hargaPromo ? Number(st.hargaPromo) : 99000;
+        const hargaPromoSetting = await Settings.findOne({ key: 'hargaPromo' });
+        const baseAmount = hargaPromoSetting?.value ? Number(hargaPromoSetting.value) : 99000;
         const uniqueCode = generateUniqueCode();
         const totalAmount = baseAmount + uniqueCode;
 
@@ -99,21 +99,40 @@ export async function POST(request) {
             const chatId = chatIdSetting?.value;
 
             if (botToken && chatId) {
-                const text = `⚠️ *ORDER BARU MASUK (BELUM BAYAR)* ⚠️\n\n` +
-                    `👤 *Nama:* ${order.name}\n` +
-                    `📧 *Email:* ${order.email}\n` +
-                    `📱 *WA:* ${order.phone}\n` +
-                    `🏦 *Bank Tujuan:* ${order.bankName}\n` +
-                    `💰 *Total Tagihan:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n` +
-                    `🆔 *Order ID:* \`${order._id}\``;
+                const now = new Date().toLocaleString('id-ID', {
+                    timeZone: 'Asia/Makassar',
+                    day: '2-digit', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
 
-                // Await the fetch so Vercel doesn't kill the background process
+                const text = [
+                    `🔔 *ORDER BARU MASUK!*`,
+                    `━━━━━━━━━━━━━━━━━━━━`,
+                    ``,
+                    `👤 *Nama:* ${order.name}`,
+                    `📧 *Email:* ${order.email}`,
+                    `📱 *WhatsApp:* ${order.phone}`,
+                    ``,
+                    `🏦 *Bank Tujuan:* ${order.bankName}`,
+                    `💳 *No. Rek:* \`${order.bankNumber}\``,
+                    `🏷️ *a.n:* ${order.bankHolder}`,
+                    ``,
+                    `💰 *Total Tagihan:*`,
+                    `┗ \`Rp ${order.totalAmount.toLocaleString('id-ID')}\` _(kode unik: +${order.uniqueCode})_`,
+                    ``,
+                    `━━━━━━━━━━━━━━━━━━━━`,
+                    `🆔 \`${order._id}\``,
+                    `🕐 ${now} WITA`,
+                    ``,
+                    `⏳ _Menunggu konfirmasi pembayaran..._`,
+                ].join('\n');
+
                 await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         chat_id: chatId,
-                        text: text,
+                        text,
                         parse_mode: 'Markdown'
                     }),
                 });

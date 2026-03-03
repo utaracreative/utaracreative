@@ -62,19 +62,36 @@ export async function POST(request, { params }) {
 
         if (botToken && chatId) {
             try {
-                const text = `🎉 *ORDER BERHASIL DIBAYAR* 🎉\n\n` +
-                    `👤 *Nama:* ${order.name}\n` +
-                    `📧 *Email:* ${order.email}\n` +
-                    `📱 *WA:* ${order.phone}\n` +
-                    `💰 *Total:* Rp ${order.totalAmount.toLocaleString('id-ID')}\n` +
-                    `🆔 *Order ID:* \`${order._id}\``;
+                const now = new Date().toLocaleString('id-ID', {
+                    timeZone: 'Asia/Makassar',
+                    day: '2-digit', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+
+                const text = [
+                    `🎉 *PEMBAYARAN DIKONFIRMASI!*`,
+                    `━━━━━━━━━━━━━━━━━━━━`,
+                    ``,
+                    `👤 *Nama:* ${order.name}`,
+                    `📧 *Email:* ${order.email}`,
+                    `📱 *WhatsApp:* ${order.phone}`,
+                    ``,
+                    `💵 *Revenue:*`,
+                    `┗ \`Rp ${order.totalAmount.toLocaleString('id-ID')}\` ✅`,
+                    ``,
+                    `📨 _Email akses kelas sudah dikirim ke pembeli._`,
+                    ``,
+                    `━━━━━━━━━━━━━━━━━━━━`,
+                    `🆔 \`${order._id}\``,
+                    `🕐 ${now} WITA`,
+                ].join('\n');
 
                 await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         chat_id: chatId,
-                        text: text,
+                        text,
                         parse_mode: 'Markdown'
                     }),
                 });

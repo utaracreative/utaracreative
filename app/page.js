@@ -258,7 +258,7 @@ export default function HomePage() {
 
                 <div className="hero-badge" style={{ position: 'relative', zIndex: 1 }}>
                     <span className="hero-badge-dot" />
-                    Batch 1 , Tersisa <strong style={{ color: '#9b2020' }}>&nbsp;23 Seat&nbsp;</strong>
+                    Batch 1 , Tersisa <strong style={{ color: '#9b2020' }}>&nbsp;{pricing.seatTersisa} Seat&nbsp;</strong>
                 </div>
 
                 <h1 className="clay-headline" style={{ position: 'relative', zIndex: 1, lineHeight: 1.15, marginBottom: '24px' }}>
@@ -785,7 +785,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="footer-bottom">
-                    <span>© 2025 UtaraCreative. Hak Cipta Dilindungi.</span>
+                    <span>© {new Date().getFullYear()} UtaraCreative. Hak Cipta Dilindungi.</span>
                     <span className="footer-divider-dot">·</span>
                     <span>Kebijakan Privasi</span>
                 </div>
