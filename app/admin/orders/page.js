@@ -146,6 +146,25 @@ export default function AdminOrdersPage() {
                     <span style={{ fontWeight: 700, fontSize: '.88rem', color: 'var(--clay-blue)' }}>🔲 {selected.length} dipilih</span>
                     <button className="action-btn action-approve" onClick={() => handleBulk('approve')} disabled={bulkLoading}>✅ Approve Semua</button>
                     <button className="action-btn action-reject" onClick={() => handleBulk('reject')} disabled={bulkLoading}>❌ Reject Semua</button>
+
+                    {/* Bulk WA Follow Up untuk order Pending yang dipilih */}
+                    <button
+                        className="action-btn"
+                        onClick={() => {
+                            const pendingOrders = orders.filter(o => selected.includes(o._id) && o.status === 'pending');
+                            if (pendingOrders.length === 0) {
+                                alert('Tidak ada order berstatus Pending di antara yang dipilih.');
+                                return;
+                            }
+                            if (confirm(`Buka WhatsApp untuk follow up ${pendingOrders.length} order pending? (Browser mungkin akan memblokir popup jika terlalu banyak)`)) {
+                                pendingOrders.forEach(o => handleWA(o));
+                            }
+                        }}
+                        style={{ background: '#e8f5e9', color: '#2e7d32', border: '1px solid rgba(46,125,50,.2)' }}
+                    >
+                        💬 Follow Up WA
+                    </button>
+
                     <button className="action-btn action-delete" onClick={() => handleBulk('delete')} disabled={bulkLoading}>🗑️ Hapus Semua</button>
                     <button onClick={() => setSelected([])} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: '.82rem', fontWeight: 600 }}>✕ Reset</button>
                 </div>
