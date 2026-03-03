@@ -8,8 +8,11 @@ function MetaPixelContent() {
     const searchParams = useSearchParams();
     const [pixelId, setPixelId] = useState('');
 
+    // Don't load pixel on admin pages at all
+    const isAdmin = pathname.startsWith('/admin');
+
     useEffect(() => {
-        // Fetch Pixel ID from public settings
+        if (isAdmin) return;
         fetch('/api/public-settings')
             .then(res => res.json())
             .then(data => {
@@ -18,18 +21,11 @@ function MetaPixelContent() {
                 }
             })
             .catch(() => { });
-    }, []);
+    }, [isAdmin]);
 
     useEffect(() => {
-        if (!pixelId) return;
+        if (isAdmin || !pixelId) return;
 
-        // Determine which event to fire based on URL
-        // Prevent firing in admin panel
-        if (pathname.startsWith('/admin')) {
-            return;
-        }
-
-        // Must run after fbq is defined
         setTimeout(() => {
             if (typeof window.fbq === 'function') {
                 window.fbq('track', 'PageView');
@@ -37,14 +33,13 @@ function MetaPixelContent() {
                 if (pathname === '/checkout') {
                     window.fbq('track', 'AddToCart');
                 }
-                // 'InitiateCheckout' will be handled on button click
-                // 'Purchase' will be handled server-side when approved
             }
-        }, 500); // Slight delay to ensure script has fully loaded
+        }, 500);
 
-    }, [pathname, searchParams, pixelId]);
+    }, [pathname, searchParams, pixelId, isAdmin]);
 
-    if (!pixelId) return null;
+    // Don't render the script on admin pages
+    if (isAdmin || !pixelId) return null;
 
     return (
         <Script id="meta-pixel" strategy="afterInteractive">
