@@ -81,22 +81,30 @@ export default function AdminOrdersPage() {
         setResendLoading(false);
     };
 
-    const handleWA = (order) => {
+    const handleWA = (order, isReminder = false) => {
         let phone = String(order.phone || '').replace(/\D/g, '');
         if (phone.startsWith('0')) phone = '62' + phone.substring(1);
         let msg = '';
         if (order.status === 'pending') {
-            const pendingMessages = [
-                `Halo kak ${order.name},\n\nKami melihat ada pesanan baru atas nama kakak. Mohon segera selesaikan pembayaran sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}* ke rekening:\n\nBank: ${order.bankName}\nNo. Rek: ${order.bankNumber}\nA.N: ${order.bankHolder}\n\nAgar akses bisa langsung kami kirimkan. Ditunggu bukti transfernya ya kak! 🙏\n\nTerima kasih.`,
+            if (isReminder) {
+                const reminderMessages = [
+                    `Halo kak ${order.name} 👋,\n\nSekadar mengingatkan ya kak, pesanan kakak saat ini masih *Pending* menunggu pembayaran sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}*.\n\nJika kakak sudah melakukan transfer ke rekening:\nBank: ${order.bankName}\nNo. Rek: ${order.bankNumber}\nA.N: ${order.bankHolder}\n\nMohon segera kirimkan bukti pembayarannya ke pesan ini agar aksesnya bisa langsung kami proses. Terima kasih! 🙏`,
 
-                `Selamat pagi/siang/sore kak ${order.name}! 👋\n\nPesanan kakak sudah masuk di sistem kami. Untuk memprosesnya, silakan lakukan transfer senilai *Rp ${order.totalAmount?.toLocaleString('id-ID')}* ke:\n\n💳 ${order.bankName}\n🔢 ${order.bankNumber}\n👤 ${order.bankHolder}\n\nKalau sudah transfer, boleh minta tolong kirimkan buktinya ke sini ya kak. Terima kasih banyak!`,
+                    `Ping! Halo kak ${order.name},\n\nKami cek di sistem belum ada konfirmasi pembayaran untuk pesanan kakak senilai *Rp ${order.totalAmount?.toLocaleString('id-ID')}*.\n\nBarangkali kakak sudah transfer, boleh kirimkan bukti transfernya ke pesan ini ya kak? Agar pesanan kakak bisa segera kami aktifkan. 😊\n\nBank: ${order.bankName}\nAtas Nama: ${order.bankHolder}`,
 
-                `Halo kak ${order.name},\n\nTerima kasih sudah order! Pesanan kakak sedang menunggu pembayaran sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}*.\n\nSilakan transfer ke rekening berikut:\nBank: ${order.bankName}\nRekening: ${order.bankNumber}\nAtas Nama: ${order.bankHolder}\n\nJika kakak butuh bantuan atau sudah melakukan transfer, silakan balas pesan ini ya. Semoga harinya menyenangkan! ✨`
-            ];
+                    `Selamat pagi/siang/sore kak ${order.name},\n\nMengingatkan kembali untuk menyelesaikan pembayaran pesanan sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}* ya kak. Akses materi saat ini masih tertahan karena menunggu konfirmasi pembayaran.\n\nJika sudah transfer, langsung konfirmasi ke sini saja ya. Terima kasih banyak kak! ✨`
+                ];
+                msg = reminderMessages[Math.floor(Math.random() * reminderMessages.length)];
+            } else {
+                const pendingMessages = [
+                    `Halo kak ${order.name},\n\nKami melihat ada pesanan baru atas nama kakak. Mohon segera selesaikan pembayaran sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}* ke rekening:\n\nBank: ${order.bankName}\nNo. Rek: ${order.bankNumber}\nA.N: ${order.bankHolder}\n\nAgar akses bisa langsung kami kirimkan. Ditunggu bukti transfernya ya kak! 🙏\n\nTerima kasih.`,
 
-            // Pilih satu pesan secara random
-            const randomIndex = Math.floor(Math.random() * pendingMessages.length);
-            msg = pendingMessages[randomIndex];
+                    `Selamat pagi/siang/sore kak ${order.name}! 👋\n\nPesanan kakak sudah masuk di sistem kami. Untuk memprosesnya, silakan lakukan transfer senilai *Rp ${order.totalAmount?.toLocaleString('id-ID')}* ke:\n\n💳 ${order.bankName}\n🔢 ${order.bankNumber}\n👤 ${order.bankHolder}\n\nKalau sudah transfer, boleh minta tolong kirimkan buktinya ke sini ya kak. Terima kasih banyak!`,
+
+                    `Halo kak ${order.name},\n\nTerima kasih sudah order! Pesanan kakak sedang menunggu pembayaran sebesar *Rp ${order.totalAmount?.toLocaleString('id-ID')}*.\n\nSilakan transfer ke rekening berikut:\nBank: ${order.bankName}\nRekening: ${order.bankNumber}\nAtas Nama: ${order.bankHolder}\n\nJika kakak butuh bantuan atau sudah melakukan transfer, silakan balas pesan ini ya. Semoga harinya menyenangkan! ✨`
+                ];
+                msg = pendingMessages[Math.floor(Math.random() * pendingMessages.length)];
+            }
 
         } else if (order.status === 'approved') {
             msg = `Halo kak ${order.name},\n\nTerima kasih! Pembayaran kakak sudah kami terima dan pesanan telah berhasil diproses. Detail akses telah dikirimkan ke email *${order.email}*.\n\nJika ada kesulitan atau pertanyaan lebih lanjut, silakan balas pesan ini.\n\nSalam`;
@@ -156,13 +164,13 @@ export default function AdminOrdersPage() {
                                 alert('Tidak ada order berstatus Pending di antara yang dipilih.');
                                 return;
                             }
-                            if (confirm(`Buka WhatsApp untuk follow up ${pendingOrders.length} order pending? (Browser mungkin akan memblokir popup jika terlalu banyak)`)) {
-                                pendingOrders.forEach(o => handleWA(o));
+                            if (confirm(`Buka WhatsApp untuk MENGINGATKAN kembali ${pendingOrders.length} order pending?`)) {
+                                pendingOrders.forEach(o => handleWA(o, true));
                             }
                         }}
                         style={{ background: '#e8f5e9', color: '#2e7d32', border: '1px solid rgba(46,125,50,.2)' }}
                     >
-                        💬 Follow Up WA
+                        🔔 Remind WA
                     </button>
 
                     <button className="action-btn action-delete" onClick={() => handleBulk('delete')} disabled={bulkLoading}>🗑️ Hapus Semua</button>
