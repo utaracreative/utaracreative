@@ -174,10 +174,21 @@ export async function GET(request) {
         await dbConnect();
         const { searchParams } = new URL(request.url);
         const status = searchParams.get('status');
+        const q = searchParams.get('q') || '';
         const page = parseInt(searchParams.get('page') || '1');
         const limit = parseInt(searchParams.get('limit') || '20');
 
-        const filter = status && status !== 'all' ? { status } : {};
+        const filter = {};
+        if (status && status !== 'all') filter.status = status;
+        if (q.trim()) {
+            const regex = new RegExp(q.trim(), 'i');
+            filter.$or = [
+                { name: regex },
+                { email: regex },
+                { phone: regex },
+            ];
+        }
+
         const total = await Order.countDocuments(filter);
         const orders = await Order.find(filter)
             .sort({ createdAt: -1 })

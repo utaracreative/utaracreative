@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 const STATUS_OPTIONS = ['all', 'pending', 'approved', 'rejected'];
 
@@ -15,17 +15,29 @@ export default function AdminOrdersPage() {
     const [resendEmail, setResendEmail] = useState('');
     const [resendLoading, setResendLoading] = useState(false);
     const [toast, setToast] = useState('');
+    const [search, setSearch] = useState('');
+    const [searchInput, setSearchInput] = useState('');
+    const debounceRef = useRef(null);
 
     const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
 
+    // Debounce search input
+    const handleSearchInput = (val) => {
+        setSearchInput(val);
+        clearTimeout(debounceRef.current);
+        debounceRef.current = setTimeout(() => { setSearch(val); setPage(1); }, 400);
+    };
+
     const handleExport = () => {
-        window.open(`/api/orders/export?status=${status}`, '_blank');
+        window.open(`/api/orders/export?status=${status}${search ? `&q=${encodeURIComponent(search)}` : ''}`, '_blank');
     };
 
     const fetchOrders = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/orders?status=${status}&page=${page}&limit=20`);
+            let url = `/api/orders?status=${status}&page=${page}&limit=20`;
+            if (search) url += `&q=${encodeURIComponent(search)}`;
+            const res = await fetch(url);
             if (res.status === 401) { window.location.href = '/admin/login'; return; }
             const data = await res.json();
             setOrders(data.orders || []);
@@ -34,7 +46,7 @@ export default function AdminOrdersPage() {
         setLoading(false);
     };
 
-    useEffect(() => { setSelected([]); fetchOrders(); }, [status, page]);
+    useEffect(() => { setSelected([]); fetchOrders(); }, [status, page, search]);
 
     const handleApprove = async (id) => {
         await fetch(`/api/orders/${id}/approve`, { method: 'POST' });
@@ -138,6 +150,24 @@ export default function AdminOrdersPage() {
                 >
                     📥 Export CSV
                 </button>
+            </div>
+
+            {/* Search Bar */}
+            <div style={{ marginBottom: 16 }}>
+                <input
+                    type="text"
+                    value={searchInput}
+                    onChange={e => handleSearchInput(e.target.value)}
+                    placeholder="🔍  Cari nama, email, atau nomor WA..."
+                    style={{
+                        width: '100%', padding: '11px 18px', borderRadius: 14, border: '2px solid rgba(0,0,0,.08)',
+                        fontFamily: 'inherit', fontSize: '.9rem', fontWeight: 500, background: '#fff',
+                        boxShadow: '0 2px 8px rgba(0,0,0,.04)', outline: 'none', boxSizing: 'border-box',
+                        transition: 'border-color .2s',
+                    }}
+                    onFocus={e => e.target.style.borderColor = 'var(--clay-orange)'}
+                    onBlur={e => e.target.style.borderColor = 'rgba(0,0,0,.08)'}
+                />
             </div>
 
             {/* Filters */}
