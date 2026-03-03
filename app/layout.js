@@ -24,6 +24,20 @@ export const metadata = {
         url: 'https://utaracreative.com',
         siteName: 'UtaraCreative',
         type: 'website',
+        images: [
+            {
+                url: 'https://utaracreative.com/og-image.jpg',
+                width: 1200,
+                height: 630,
+                alt: 'UtaraCreative – Kelas AI Konten Viral & FB PRO',
+            },
+        ],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'UtaraCreative – Kelas AI Konten Viral',
+        description: 'Dari nol sampai jutaan view dan penghasilan dollar pertamamu.',
+        images: ['https://utaracreative.com/og-image.jpg'],
     },
 };
 

@@ -219,18 +219,27 @@ export default function HomePage() {
         return () => { clearTimeout(t); clearInterval(interval); };
     }, []);
 
-    // Countdown timer
+    // Countdown timer — persistent across refreshes using localStorage
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCountdown(prev => {
-                let { h, m, s } = prev;
-                s--;
-                if (s < 0) { s = 59; m--; }
-                if (m < 0) { m = 59; h--; }
-                if (h < 0) { h = 23; m = 59; s = 59; }
-                return { h, m, s };
-            });
-        }, 1000);
+        const KEY = 'uc_deadline';
+        const DURATION = 48 * 60 * 60 * 1000; // 48 hours in ms
+
+        let deadline = parseInt(localStorage.getItem(KEY) || '0', 10);
+        if (!deadline || deadline < Date.now()) {
+            deadline = Date.now() + DURATION;
+            localStorage.setItem(KEY, String(deadline));
+        }
+
+        const tick = () => {
+            const diff = Math.max(0, deadline - Date.now());
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            setCountdown({ h, m, s });
+        };
+
+        tick();
+        const interval = setInterval(tick, 1000);
         return () => clearInterval(interval);
     }, []);
 
@@ -777,7 +786,7 @@ export default function HomePage() {
                 <div className="footer-bottom">
                     <span>© {new Date().getFullYear()} UtaraCreative. Hak Cipta Dilindungi.</span>
                     <span className="footer-divider-dot">·</span>
-                    <span>Kebijakan Privasi</span>
+                    <Link href="/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>Kebijakan Privasi</Link>
                 </div>
             </footer>
 

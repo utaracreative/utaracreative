@@ -88,6 +88,21 @@ export async function POST(request) {
         // Send Pending Payment Email (async)
         sendPendingPaymentEmail({ order }).catch(err => console.error('[Pending Email Error]', err));
 
+        // Auto-decrement seatTersisa (floor at 0)
+        try {
+            const seatSetting = await Settings.findOne({ key: 'seatTersisa' });
+            const current = parseInt(seatSetting?.value || '0', 10);
+            if (current > 0) {
+                await Settings.updateOne(
+                    { key: 'seatTersisa' },
+                    { $set: { value: String(current - 1) } },
+                    { upsert: true }
+                );
+            }
+        } catch (err) {
+            console.error('[Seat Decrement Error]', err);
+        }
+
         // Telegram Notification for New Order
         try {
             const [botTokenSetting, chatIdSetting] = await Promise.all([

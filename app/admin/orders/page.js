@@ -18,6 +18,10 @@ export default function AdminOrdersPage() {
 
     const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
 
+    const handleExport = () => {
+        window.open(`/api/orders/export?status=${status}`, '_blank');
+    };
+
     const fetchOrders = async () => {
         setLoading(true);
         try {
@@ -126,6 +130,14 @@ export default function AdminOrdersPage() {
                     <div className="admin-title">Orders</div>
                     <div className="admin-subtitle">Total {total} order</div>
                 </div>
+                <button
+                    onClick={handleExport}
+                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: 'linear-gradient(135deg, #20c997, #6bcb77)', color: '#fff', border: 'none', borderRadius: 100, fontWeight: 800, fontSize: '.85rem', cursor: 'pointer', boxShadow: '0 4px 0 #0f7a50, 0 6px 16px rgba(32,201,151,.3)', transition: 'transform .2s, box-shadow .2s', fontFamily: 'inherit' }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 0 #0f7a50, 0 10px 24px rgba(32,201,151,.35)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 4px 0 #0f7a50, 0 6px 16px rgba(32,201,151,.3)'; }}
+                >
+                    📥 Export CSV
+                </button>
             </div>
 
             {/* Filters */}
