@@ -297,16 +297,23 @@ export default function AdminSettingsPage() {
                             Masukkan link video YouTube (format embed/shorts) atau direct MP4 untuk ditampilkan di halaman utama. Kosongkan jika ingin memakai video default.
                         </p>
                         <div className="form-group" style={{ marginBottom: 24, paddingBottom: 20, borderBottom: '1px solid rgba(0,0,0,.06)' }}>
-                            <label className="form-label">Video 1 (Kiri) - Tema: Cinematic Travel</label>
-                            <input className="form-input" placeholder="https://youtube.com/embed/... atau .mp4" value={settings.video1Url || ''} onChange={e => set('video1Url', e.target.value)} />
+                            <label className="form-label">Video 1 (Kiri) - URL Video</label>
+                            <input className="form-input" placeholder="https://youtube.com/embed/... atau https://instagram.com/reel/..." value={settings.video1Url || ''} onChange={e => set('video1Url', e.target.value)} />
+                            <label className="form-label" style={{ marginTop: 10 }}>Video 1 - Thumbnail (opsional, untuk Instagram Reels)</label>
+                            <input className="form-input" placeholder="https://link-gambar-thumbnail.jpg" value={settings.video1Thumb || ''} onChange={e => set('video1Thumb', e.target.value)} />
+                            <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Screenshot reels kamu, upload ke imgbb.com atau cloudinary dan paste linknya di sini.</p>
                         </div>
                         <div className="form-group" style={{ marginBottom: 24, paddingBottom: 20, borderBottom: '1px solid rgba(0,0,0,.06)' }}>
-                            <label className="form-label">Video 2 (Tengah) - Tema: 1 Prompt 10 Konten</label>
-                            <input className="form-input" placeholder="https://youtube.com/embed/... atau .mp4" value={settings.video2Url || ''} onChange={e => set('video2Url', e.target.value)} />
+                            <label className="form-label">Video 2 (Tengah) - URL Video</label>
+                            <input className="form-input" placeholder="https://youtube.com/embed/... atau https://instagram.com/reel/..." value={settings.video2Url || ''} onChange={e => set('video2Url', e.target.value)} />
+                            <label className="form-label" style={{ marginTop: 10 }}>Video 2 - Thumbnail (opsional, untuk Instagram Reels)</label>
+                            <input className="form-input" placeholder="https://link-gambar-thumbnail.jpg" value={settings.video2Thumb || ''} onChange={e => set('video2Thumb', e.target.value)} />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Video 3 (Kanan) - Tema: Hasil 8 Juta View</label>
-                            <input className="form-input" placeholder="https://youtube.com/embed/... atau .mp4" value={settings.video3Url || ''} onChange={e => set('video3Url', e.target.value)} />
+                            <label className="form-label">Video 3 (Kanan) - URL Video</label>
+                            <input className="form-input" placeholder="https://youtube.com/embed/... atau https://instagram.com/reel/..." value={settings.video3Url || ''} onChange={e => set('video3Url', e.target.value)} />
+                            <label className="form-label" style={{ marginTop: 10 }}>Video 3 - Thumbnail (opsional, untuk Instagram Reels)</label>
+                            <input className="form-input" placeholder="https://link-gambar-thumbnail.jpg" value={settings.video3Thumb || ''} onChange={e => set('video3Thumb', e.target.value)} />
                         </div>
                     </div>
                 )}

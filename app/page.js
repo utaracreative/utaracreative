@@ -91,6 +91,7 @@ export default function HomePage() {
 
     const [statsVisible, setStatsVisible] = useState(false);
     const [customVideos, setCustomVideos] = useState(['', '', '']);
+    const [customThumbs, setCustomThumbs] = useState(['', '', '']);
     const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 23, seatTotal: 50, namaKelas: 'Kelas AI Konten Viral + FB PRO', badgeText: '🔥 Harga Perdana , Hemat 80%', waAdmin: '6281234567890' });
     const [testiIndex, setTestiIndex] = useState(0);
     const popupIndexRef = useRef(0);
@@ -107,6 +108,7 @@ export default function HomePage() {
             .then(d => {
                 const s = d.settings || {};
                 setCustomVideos([s.video1Url || '', s.video2Url || '', s.video3Url || '']);
+                setCustomThumbs([s.video1Thumb || '', s.video2Thumb || '', s.video3Thumb || '']);
                 setPricing(prev => ({
                     hargaAsli: s.hargaAsli ? Number(s.hargaAsli) : prev.hargaAsli,
                     hargaPromo: s.hargaPromo ? Number(s.hargaPromo) : prev.hargaPromo,
@@ -359,6 +361,7 @@ export default function HomePage() {
                     <div className="video-grid">
                         {DEFAULT_VIDEOS.map((v, i) => {
                             const actualSrc = customVideos[i] || v.src;
+                            const thumbSrc = customThumbs[i] || '';
 
                             // Parse Instagram links
                             let isIg = actualSrc && (actualSrc.includes('instagram.com') || actualSrc.includes('instagr.am'));
@@ -398,26 +401,54 @@ export default function HomePage() {
                                 <div key={i} className={`video-card ${actualSrc ? '' : 'unclickable-video'}`} style={{ '--vgradient': v.gradient }}>
                                     {actualSrc ? (
                                         isIg ? (
-                                            <a
-                                                href={actualSrc}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                style={{
-                                                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                                    width: '100%', height: '100%', textDecoration: 'none',
-                                                    background: 'linear-gradient(135deg, #f9ce34, #ee2a7b, #6228d7)',
-                                                    color: '#fff', gap: 12, padding: '24px 16px', boxSizing: 'border-box',
-                                                }}
-                                            >
-                                                <span style={{ fontSize: '3rem' }}>🎬</span>
-                                                <span style={{ fontWeight: 900, fontSize: '1rem', textAlign: 'center', lineHeight: 1.3 }}>Instagram Reels</span>
-                                                <span style={{ fontSize: '.8rem', opacity: .85, textAlign: 'center' }}>{v.label}</span>
-                                                <span style={{
-                                                    marginTop: 8, padding: '8px 20px', background: 'rgba(255,255,255,.2)',
-                                                    borderRadius: 50, fontWeight: 800, fontSize: '.8rem', border: '2px solid rgba(255,255,255,.5)',
-                                                }}>▶ Tonton Reel →</span>
-                                                <span style={{ fontSize: '.72rem', opacity: .7 }}>👁 {v.views} views</span>
-                                            </a>
+                                            thumbSrc ? (
+                                                // Show real thumbnail if provided
+                                                <a
+                                                    href={actualSrc}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{ display: 'block', width: '100%', height: '100%', position: 'relative', textDecoration: 'none' }}
+                                                >
+                                                    <img src={thumbSrc} alt={v.label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                                    <div style={{
+                                                        position: 'absolute', inset: 0,
+                                                        background: 'linear-gradient(to top, rgba(0,0,0,.6) 0%, transparent 50%)',
+                                                        display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center',
+                                                        padding: '16px 12px', boxSizing: 'border-box',
+                                                    }}>
+                                                        <div style={{
+                                                            width: 52, height: 52, borderRadius: '50%',
+                                                            background: 'linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)',
+                                                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                            fontSize: '1.3rem', marginBottom: 8, boxShadow: '0 4px 16px rgba(0,0,0,.4)',
+                                                        }}>▶</div>
+                                                        <span style={{ color: '#fff', fontWeight: 800, fontSize: '.78rem', textAlign: 'center' }}>Tonton Reels</span>
+                                                        <span style={{ color: 'rgba(255,255,255,.7)', fontSize: '.68rem' }}>👁 {v.views} views</span>
+                                                    </div>
+                                                </a>
+                                            ) : (
+                                                // Fallback gradient card
+                                                <a
+                                                    href={actualSrc}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                                                        width: '100%', height: '100%', textDecoration: 'none',
+                                                        background: 'linear-gradient(135deg, #f9ce34, #ee2a7b, #6228d7)',
+                                                        color: '#fff', gap: 12, padding: '24px 16px', boxSizing: 'border-box',
+                                                    }}
+                                                >
+                                                    <span style={{ fontSize: '3rem' }}>🎬</span>
+                                                    <span style={{ fontWeight: 900, fontSize: '1rem', textAlign: 'center', lineHeight: 1.3 }}>Instagram Reels</span>
+                                                    <span style={{ fontSize: '.8rem', opacity: .85, textAlign: 'center' }}>{v.label}</span>
+                                                    <span style={{
+                                                        marginTop: 8, padding: '8px 20px', background: 'rgba(255,255,255,.2)',
+                                                        borderRadius: 50, fontWeight: 800, fontSize: '.8rem', border: '2px solid rgba(255,255,255,.5)',
+                                                    }}>▶ Tonton Reel →</span>
+                                                    <span style={{ fontSize: '.72rem', opacity: .7 }}>👁 {v.views} views</span>
+                                                </a>
+                                            )
                                         ) : isYt ? (
                                             <div style={{ width: '100%', height: '100%', position: 'relative' }}>
                                                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
