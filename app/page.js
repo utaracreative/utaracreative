@@ -398,13 +398,26 @@ export default function HomePage() {
                                 <div key={i} className={`video-card ${actualSrc ? '' : 'unclickable-video'}`} style={{ '--vgradient': v.gradient }}>
                                     {actualSrc ? (
                                         isIg ? (
-                                            <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-                                                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
-                                                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
-                                                <div style={{ position: 'absolute', top: 'calc(50% - 45px)', left: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
-                                                <div style={{ position: 'absolute', top: 'calc(50% - 45px)', right: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
-                                                <iframe loading="lazy" src={igEmbedUrl} width="100%" height="100%" frameBorder="0" scrolling="no" allowTransparency="true" allowFullScreen style={{ objectFit: 'cover' }}></iframe>
-                                            </div>
+                                            <a
+                                                href={actualSrc}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                style={{
+                                                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                                                    width: '100%', height: '100%', textDecoration: 'none',
+                                                    background: 'linear-gradient(135deg, #f9ce34, #ee2a7b, #6228d7)',
+                                                    color: '#fff', gap: 12, padding: '24px 16px', boxSizing: 'border-box',
+                                                }}
+                                            >
+                                                <span style={{ fontSize: '3rem' }}>🎬</span>
+                                                <span style={{ fontWeight: 900, fontSize: '1rem', textAlign: 'center', lineHeight: 1.3 }}>Instagram Reels</span>
+                                                <span style={{ fontSize: '.8rem', opacity: .85, textAlign: 'center' }}>{v.label}</span>
+                                                <span style={{
+                                                    marginTop: 8, padding: '8px 20px', background: 'rgba(255,255,255,.2)',
+                                                    borderRadius: 50, fontWeight: 800, fontSize: '.8rem', border: '2px solid rgba(255,255,255,.5)',
+                                                }}>▶ Tonton Reel →</span>
+                                                <span style={{ fontSize: '.72rem', opacity: .7 }}>👁 {v.views} views</span>
+                                            </a>
                                         ) : isYt ? (
                                             <div style={{ width: '100%', height: '100%', position: 'relative' }}>
                                                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
