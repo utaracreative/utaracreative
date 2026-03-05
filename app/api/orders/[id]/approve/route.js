@@ -34,21 +34,27 @@ export async function POST(request, { params }) {
             }
         }
 
-        // Fire Facebook Pixel
+        // Fire Facebook Pixel Purchase event via Conversions API
         if (!order.pixelEventFired) {
             const [pixelIdSetting, tokenSetting, testCodeSetting] = await Promise.all([
                 Settings.findOne({ key: 'pixelId' }),
                 Settings.findOne({ key: 'pixelAccessToken' }),
                 Settings.findOne({ key: 'pixelTestEventCode' }),
             ]);
-            await firePurchaseEvent({
+            const pixelResult = await firePurchaseEvent({
                 order,
                 pixelId: pixelIdSetting?.value,
                 accessToken: tokenSetting?.value,
                 testEventCode: testCodeSetting?.value,
             });
-            order.pixelEventFired = true;
-            await order.save();
+            // Only mark as fired if the API call actually succeeded
+            if (pixelResult?.success) {
+                order.pixelEventFired = true;
+                await order.save();
+                console.log('[Approve] Pixel Purchase event fired successfully for order', order._id);
+            } else {
+                console.error('[Approve] Pixel event FAILED for order', order._id, pixelResult);
+            }
         }
 
         // Telegram Notification
