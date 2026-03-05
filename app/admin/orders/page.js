@@ -18,6 +18,8 @@ export default function AdminOrdersPage() {
     const [search, setSearch] = useState('');
     const [searchInput, setSearchInput] = useState('');
     const debounceRef = useRef(null);
+    const [confirmApprove, setConfirmApprove] = useState(null); // order object to approve
+    const [approveLoading, setApproveLoading] = useState(false);
 
     const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
 
@@ -48,15 +50,35 @@ export default function AdminOrdersPage() {
 
     useEffect(() => { setSelected([]); fetchOrders(); }, [status, page, search]);
 
-    const handleApprove = async (id) => {
-        await fetch(`/api/orders/${id}/approve`, { method: 'POST' });
-        showToast('✅ Order diapprove! Email terkirim.'); fetchOrders();
+    const handleApprove = (order) => {
+        setConfirmApprove(order);
     };
 
-    const handleReject = async (id) => {
-        if (!confirm('Yakin reject order ini?')) return;
-        await fetch(`/api/orders/${id}/reject`, { method: 'POST' });
-        showToast('❌ Order ditolak.'); fetchOrders();
+    const doApprove = async () => {
+        if (!confirmApprove) return;
+        setApproveLoading(true);
+        try {
+            const res = await fetch(`/api/orders/${confirmApprove._id}/approve`, { method: 'POST' });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                showToast('✅ Order diapprove! Email & akses terkirim ke buyer.');
+            } else {
+                showToast('⚠️ Approve gagal: ' + (data.error || 'Coba lagi'));
+            }
+        } catch (e) {
+            showToast('⚠️ Koneksi gagal, coba lagi.');
+        }
+        setApproveLoading(false);
+        setConfirmApprove(null);
+        fetchOrders();
+    };
+
+    const handleReject = async (id, name) => {
+        if (!confirm(`Yakin reject order dari ${name || 'buyer ini'}? Email notifikasi akan dikirim.`)) return;
+        const res = await fetch(`/api/orders/${id}/reject`, { method: 'POST' });
+        if (res.ok) showToast('❌ Order ditolak. Email dikirim ke buyer.');
+        else showToast('⚠️ Gagal reject, coba lagi.');
+        fetchOrders();
     };
 
     const handleDelete = async (id) => {
@@ -266,7 +288,7 @@ export default function AdminOrdersPage() {
                                             <button className="action-btn" onClick={() => handleWA(o)} style={{ background: '#e8f5e9', color: '#2e7d32', border: '1px solid rgba(46,125,50,.2)' }} title="Follow Up WA">💬</button>
                                             {o.status === 'pending' && (
                                                 <>
-                                                    <button className="action-btn action-approve" onClick={() => handleApprove(o._id)}>✅</button>
+                                                    <button className="action-btn action-approve" onClick={() => handleApprove(o)} title="Approve order">✅</button>
                                                     <button className="action-btn action-reject" onClick={() => handleReject(o._id)}>❌</button>
                                                 </>
                                             )}
@@ -365,7 +387,7 @@ export default function AdminOrdersPage() {
                         {/* Quick actions */}
                         {modal.status === 'pending' && (
                             <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-                                <button className="action-btn action-approve" style={{ flex: 1, justifyContent: 'center', padding: '12px 0' }} onClick={() => { handleApprove(modal._id); setModal(null); }}>✅ Approve</button>
+                                <button className="action-btn action-approve" style={{ flex: 1, justifyContent: 'center', padding: '12px 0' }} onClick={() => { setModal(null); handleApprove(modal); }}>✅ Approve</button>
                                 <button className="action-btn action-reject" style={{ flex: 1, justifyContent: 'center', padding: '12px 0' }} onClick={() => { handleReject(modal._id); setModal(null); }}>❌ Reject</button>
                             </div>
                         )}
@@ -379,6 +401,46 @@ export default function AdminOrdersPage() {
                     {toast}
                 </div>
             )}
+
+            {/* Confirm Approve Modal */}
+            {confirmApprove && (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                    <div style={{ background: '#fff', borderRadius: 20, padding: 28, maxWidth: 420, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,.3)', animation: 'popupIn .25s ease' }}>
+                        <div style={{ fontSize: '2rem', textAlign: 'center', marginBottom: 8 }}>✅</div>
+                        <h3 style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.15rem', textAlign: 'center', marginBottom: 4 }}>Konfirmasi Approve Order</h3>
+                        <p style={{ textAlign: 'center', color: 'var(--muted)', fontSize: '.85rem', marginBottom: 20 }}>Pastikan bukti transfer sudah sesuai sebelum approve.</p>
+
+                        <div style={{ background: '#f0fdf4', border: '2px solid rgba(107,203,119,.3)', borderRadius: 14, padding: '14px 16px', marginBottom: 20, fontSize: '.875rem', lineHeight: 2 }}>
+                            <div><strong>👤 Nama:</strong> {confirmApprove.name}</div>
+                            <div><strong>📧 Email:</strong> {confirmApprove.email}</div>
+                            <div><strong>💰 Nominal:</strong> Rp {confirmApprove.totalAmount?.toLocaleString('id-ID')}</div>
+                            <div><strong>🏦 Bank:</strong> {confirmApprove.bankName}</div>
+                        </div>
+
+                        <p style={{ fontSize: '.8rem', color: '#e67e22', fontWeight: 700, textAlign: 'center', marginBottom: 16 }}>
+                            ⚠️ Setelah approve, email akses otomatis terkirim ke buyer.
+                        </p>
+
+                        <div style={{ display: 'flex', gap: 10 }}>
+                            <button
+                                onClick={() => setConfirmApprove(null)}
+                                disabled={approveLoading}
+                                style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '2px solid rgba(0,0,0,.1)', background: '#f5f5f5', fontFamily: 'inherit', fontWeight: 700, cursor: 'pointer', fontSize: '.88rem' }}
+                            >
+                                Batal
+                            </button>
+                            <button
+                                onClick={doApprove}
+                                disabled={approveLoading}
+                                style={{ flex: 2, padding: '12px 0', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg, #6bcb77, #38d9a9)', color: '#fff', fontFamily: 'inherit', fontWeight: 800, cursor: approveLoading ? 'not-allowed' : 'pointer', fontSize: '.9rem', boxShadow: '0 4px 12px rgba(107,203,119,.35)' }}
+                            >
+                                {approveLoading ? '⏳ Memproses...' : '✅ Ya, Approve Sekarang'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </>
     );
 }
