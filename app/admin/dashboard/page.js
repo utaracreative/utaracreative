@@ -59,9 +59,11 @@ export default function AdminDashboard() {
     const fmtRp = n => 'Rp ' + (n || 0).toLocaleString('id-ID');
     const maxRevenue = Math.max(...chartData.map(d => d.revenue), 1);
 
-    const periodLabel = mode === '7d' ? '7 Hari Terakhir'
-        : mode === 'month' ? `${MONTHS[selMonth - 1]} ${selYear}`
-            : (fromDate && toDate) ? `${fromDate} s/d ${toDate}` : 'Range';
+    const periodLabel = mode === 'today' ? 'Hari Ini'
+        : mode === '7d' ? '7 Hari Terakhir'
+            : mode === '30d' ? '30 Hari Terakhir'
+                : mode === 'month' ? `${MONTHS[selMonth - 1]} ${selYear}`
+                    : (fromDate && toDate) ? `${fromDate} s/d ${toDate}` : 'Range';
 
     const statCards = [
         { label: 'Total Order', val: stats.total, icon: '📦', gradient: 'linear-gradient(135deg, #4d96ff 0%, #845ef7 100%)', shadow: 'rgba(77,150,255,.35)', bg: '#eef3ff', link: '/admin/orders?status=all' },
@@ -133,7 +135,7 @@ export default function AdminDashboard() {
                         </div>
                         {/* Period Controls */}
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                            {['7d', 'month', 'range'].map(m => (
+                            {['today', '7d', '30d', 'month', 'range'].map(m => (
                                 <button
                                     key={m}
                                     onClick={() => setMode(m)}
@@ -146,7 +148,7 @@ export default function AdminDashboard() {
                                         transition: 'all .2s',
                                     }}
                                 >
-                                    {m === '7d' ? '7 Hari' : m === 'month' ? 'Bulanan' : 'Range'}
+                                    {m === 'today' ? 'Hari Ini' : m === '7d' ? '7 Hari' : m === '30d' ? '30 Hari' : m === 'month' ? 'Bulanan' : 'Range'}
                                 </button>
                             ))}
 
@@ -213,6 +215,8 @@ export default function AdminDashboard() {
                         </div>
                         <div className="dash-quick-list">
                             {[
+                                { label: 'Total Order (Hari Ini)', val: stats.todayTotal, icon: '🔥', color: '#ff4757' },
+                                { label: 'Disetujui (Hari Ini)', val: stats.todayApproved, icon: '✨', color: '#2ed573' },
                                 { label: 'Konversi (all-time)', val: stats.total > 0 ? `${Math.round((stats.approved / stats.total) * 100)}%` : '0%', icon: '📊', color: '#4d96ff' },
                                 { label: 'Rata-rata/Order', val: stats.approved > 0 ? fmtRp(Math.round(stats.revenue / stats.approved)) : 'Rp 0', icon: '💵', color: '#6bcb77' },
                                 { label: `Revenue ${periodLabel}`, val: fmtRp(period.revenue), icon: '📅', color: '#c77dff' },

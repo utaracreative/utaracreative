@@ -178,6 +178,23 @@ export async function GET(request) {
         const page = parseInt(searchParams.get('page') || '1');
         const limit = parseInt(searchParams.get('limit') || '20');
 
+        // Background cleanup: remove payment proofs older than 2 hours for approved orders
+        try {
+            const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+            Order.updateMany({
+                status: 'approved',
+                paymentProofUrl: { $ne: '' },
+                $or: [
+                    { approvedAt: { $lt: twoHoursAgo } },
+                    { approvedAt: { $exists: false }, updatedAt: { $lt: twoHoursAgo } }
+                ]
+            }, { $set: { paymentProofUrl: '' } }).exec().catch(err => {
+                console.error('[Bulk Cleanup Error]', err);
+            });
+        } catch (cleanupErr) {
+            console.error('[Bulk Cleanup Error]', cleanupErr);
+        }
+
         const filter = {};
         if (status && status !== 'all') filter.status = status;
         if (q.trim()) {

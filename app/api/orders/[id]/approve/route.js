@@ -19,6 +19,7 @@ export async function POST(request, { params }) {
         if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 
         order.status = 'approved';
+        order.approvedAt = new Date();
         await order.save();
 
         // Get product link

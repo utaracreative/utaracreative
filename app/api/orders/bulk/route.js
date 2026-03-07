@@ -38,6 +38,7 @@ export async function POST(request) {
                     const order = await Order.findById(id);
                     if (!order) continue;
                     order.status = 'approved';
+                    order.approvedAt = new Date();
                     await order.save();
                     if (!order.emailSent) {
                         const r = await sendApprovalEmail({ order, productLink: productLinkSetting?.value });
