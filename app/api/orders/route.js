@@ -15,7 +15,7 @@ export async function POST(request) {
     try {
         await dbConnect();
         const body = await request.json();
-        const { name, email, phone, bankId } = body;
+        const { name, email, phone, bankId, source } = body;
 
         if (!name || !email || !phone || !bankId) {
             return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 });
@@ -83,6 +83,7 @@ export async function POST(request) {
             userAgent,
             fbp,
             fbc,
+            source: source || 'organic',
         });
 
         // Send Pending Payment Email (async)

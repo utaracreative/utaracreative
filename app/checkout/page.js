@@ -10,6 +10,48 @@ export default function CheckoutPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, namaKelas: 'Kelas AI Konten Viral + FB PRO' });
+    const [utmSource, setUtmSource] = useState('organic');
+
+    useEffect(() => {
+        // Smart source detection: auto-detect platform from URL params, referer, UA
+        const params = new URLSearchParams(window.location.search);
+        const ref = document.referrer || '';
+        const ua = navigator.userAgent || '';
+
+        let src = params.get('utm_source') || params.get('source');
+
+        if (!src) {
+            if (params.get('fbclid')) src = 'facebook';
+            else if (params.get('ttclid')) src = 'tiktok';
+            else if (params.get('gclid') || params.get('gad_source')) src = 'google';
+            else if (params.get('igshid') || params.get('igsh')) src = 'instagram';
+        }
+
+        if (!src) {
+            if (/\bFBAN\/|FBAN\/|FBAV\/|FB_IAB|Instagram/.test(ua) && /Instagram/.test(ua)) src = 'instagram';
+            else if (/\bFBAN\/|FBAN\/|FBAV\/|FB_IAB/.test(ua)) src = 'facebook';
+            else if (/musical_ly|BytedanceWebview|TikTok/.test(ua)) src = 'tiktok';
+        }
+
+        if (!src) {
+            if (/facebook\.com|fb\.com/.test(ref)) src = 'facebook';
+            else if (/instagram\.com/.test(ref)) src = 'instagram';
+            else if (/tiktok\.com/.test(ref)) src = 'tiktok';
+            else if (/google\.com|google\.co/.test(ref)) src = 'google';
+            else if (/youtube\.com|youtu\.be/.test(ref)) src = 'youtube';
+            else if (/twitter\.com|t\.co/.test(ref)) src = 'twitter';
+            else if (/whatsapp\.com/.test(ref)) src = 'whatsapp';
+        }
+
+        if (src) {
+            sessionStorage.setItem('utm_source', src.toLowerCase());
+            setUtmSource(src.toLowerCase());
+        } else {
+            // Fallback: use value saved by landing page
+            const saved = sessionStorage.getItem('utm_source');
+            if (saved) setUtmSource(saved);
+        }
+    }, []);
 
     useEffect(() => {
         fetch('/api/banks').then(r => r.json()).then(d => setBanks(d.banks || []));
@@ -49,7 +91,7 @@ export default function CheckoutPage() {
             const res = await fetch('/api/orders', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(form),
+                body: JSON.stringify({ ...form, source: utmSource }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Gagal membuat order');

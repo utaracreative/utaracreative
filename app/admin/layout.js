@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 const NAV = [
     { href: '/admin/dashboard', icon: '📊', label: 'Dashboard' },
     { href: '/admin/orders', icon: '📦', label: 'Orders' },
+    { href: '/admin/broadcast', icon: '📧', label: 'Broadcast' },
     { href: '/admin/settings', icon: '⚙️', label: 'Settings' },
 ];
 

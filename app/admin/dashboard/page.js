@@ -14,6 +14,7 @@ export default function AdminDashboard() {
     const [loading, setLoading] = useState(true);
     const [greeting, setGreeting] = useState('');
     const [animated, setAnimated] = useState(false);
+    const [sourceStats, setSourceStats] = useState([]);
 
     // Period selector state
     const now = new Date();
@@ -44,6 +45,7 @@ export default function AdminDashboard() {
             setChartData(data.chart || []);
             setPeriod(data.period || { revenue: 0, orders: 0 });
             setRecent(data.recent || []);
+            setSourceStats(data.sourceStats || []);
         } catch (err) {
             console.error(err);
         }
@@ -235,6 +237,80 @@ export default function AdminDashboard() {
                         <Link href="/admin/orders" className="dash-view-all">Kelola Semua Order →</Link>
                     </div>
                 </div>
+            </div>
+
+            {/* Lead Source Breakdown */}
+            <div className="dash-card" style={{ opacity: animated ? 1 : 0, transform: animated ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity .4s ease .58s, transform .4s ease .58s' }}>
+                <div className="dash-card-header">
+                    <div>
+                        <div className="dash-card-title">📡 Sumber Lead</div>
+                        <div className="dash-card-sub">Dari mana pembeli kamu datang (all-time)</div>
+                    </div>
+                </div>
+                {sourceStats.length === 0 ? (
+                    <div className="dash-empty">
+                        <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>📭</div>
+                        <p>Belum ada data sumber. Tambahkan <code style={{ background: '#f4f4f4', borderRadius: 6, padding: '2px 8px', fontSize: '.82rem' }}>?utm_source=facebook</code> ke link kamu.</p>
+                    </div>
+                ) : (() => {
+                    const SOURCE_META = {
+                        facebook: { icon: '📘', label: 'Facebook', color: '#1877f2' },
+                        instagram: { icon: '📸', label: 'Instagram', color: '#e1306c' },
+                        tiktok: { icon: '🎵', label: 'TikTok', color: '#010101' },
+                        google: { icon: '🔍', label: 'Google', color: '#4285f4' },
+                        whatsapp: { icon: '💬', label: 'WhatsApp', color: '#25d366' },
+                        youtube: { icon: '▶️', label: 'YouTube', color: '#ff0000' },
+                        twitter: { icon: '🐦', label: 'Twitter', color: '#1da1f2' },
+                        organic: { icon: '🌱', label: 'Organik', color: '#6bcb77' },
+                    };
+                    const total = sourceStats.reduce((s, x) => s + x.count, 0);
+                    const maxCount = Math.max(...sourceStats.map(x => x.count), 1);
+                    return (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 14, padding: '4px 0 8px' }}>
+                            {sourceStats.map((s, i) => {
+                                const meta = SOURCE_META[s.source] || { icon: '🔗', label: s.source.charAt(0).toUpperCase() + s.source.slice(1), color: '#845ef7' };
+                                const pct = total > 0 ? Math.round((s.count / total) * 100) : 0;
+                                const barW = Math.round((s.count / maxCount) * 100);
+                                return (
+                                    <div key={s.source} style={{
+                                        background: '#fafafa',
+                                        border: '1.5px solid rgba(0,0,0,.07)',
+                                        borderRadius: 16,
+                                        padding: '14px 16px',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: 10,
+                                        opacity: animated ? 1 : 0,
+                                        transform: animated ? 'translateY(0)' : 'translateY(12px)',
+                                        transition: `opacity .4s ease ${0.58 + i * 0.06}s, transform .4s ease ${0.58 + i * 0.06}s`,
+                                    }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                                <div style={{ width: 36, height: 36, borderRadius: 10, background: meta.color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>
+                                                    {meta.icon}
+                                                </div>
+                                                <div>
+                                                    <div style={{ fontWeight: 800, fontSize: '.9rem', color: 'var(--text)' }}>{meta.label}</div>
+                                                    <div style={{ fontSize: '.72rem', color: 'var(--muted)', fontWeight: 600 }}>{pct}% dari total</div>
+                                                </div>
+                                            </div>
+                                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.3rem', color: meta.color }}>{s.count}</div>
+                                        </div>
+                                        <div style={{ background: 'rgba(0,0,0,.07)', borderRadius: 100, height: 6, overflow: 'hidden' }}>
+                                            <div style={{
+                                                height: '100%',
+                                                width: animated ? `${barW}%` : '0%',
+                                                background: `linear-gradient(90deg, ${meta.color}bb, ${meta.color})`,
+                                                borderRadius: 100,
+                                                transition: `width .8s cubic-bezier(.34,1.56,.64,1) ${0.6 + i * 0.06}s`,
+                                            }} />
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    );
+                })()}
             </div>
 
             {/* Recent Orders */}

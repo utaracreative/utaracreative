@@ -160,6 +160,13 @@ export async function GET(request) {
         const periodRevenue = periodOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
         const periodOrderCount = periodOrders.length;
 
+        // Source stats (all-time) - where leads come from
+        const sourceAgg = await Order.aggregate([
+            { $group: { _id: { $toLower: '$source' }, count: { $sum: 1 } } },
+            { $sort: { count: -1 } }
+        ]);
+        const sourceStats = sourceAgg.map(s => ({ source: s._id || 'organic', count: s.count }));
+
         // Recent 5 orders (all-time)
         const recent = await Order.find({}).sort({ createdAt: -1 }).limit(5).lean();
 
@@ -171,6 +178,7 @@ export async function GET(request) {
             chart: Object.values(buckets),
             period: { revenue: periodRevenue, orders: periodOrderCount },
             recent,
+            sourceStats,
         });
     } catch (err) {
         console.error('[Dashboard API]', err);

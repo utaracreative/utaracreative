@@ -101,6 +101,45 @@ export default function HomePage() {
     const memberScrollRef = useRef(null);
     const [isMemberHovered, setIsMemberHovered] = useState(false);
 
+    // Smart source detection: auto-detect platform from URL params, referer, UA
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const ref = document.referrer || '';
+        const ua = navigator.userAgent || '';
+
+        let src = params.get('utm_source') || params.get('source');
+
+        if (!src) {
+            // Detect by click ID params (set automatically by ad platforms)
+            if (params.get('fbclid')) src = 'facebook';
+            else if (params.get('ttclid')) src = 'tiktok';
+            else if (params.get('gclid') || params.get('gad_source')) src = 'google';
+            else if (params.get('igshid') || params.get('igsh')) src = 'instagram';
+        }
+
+        if (!src) {
+            // Detect by in-app browser User-Agent
+            if (/\bFBAN\/|FBAN\/|FBAV\/|FB_IAB|Instagram/.test(ua) && /Instagram/.test(ua)) src = 'instagram';
+            else if (/\bFBAN\/|FBAN\/|FBAV\/|FB_IAB/.test(ua)) src = 'facebook';
+            else if (/musical_ly|BytedanceWebview|TikTok/.test(ua)) src = 'tiktok';
+        }
+
+        if (!src) {
+            // Detect by referrer domain
+            if (/facebook\.com|fb\.com/.test(ref)) src = 'facebook';
+            else if (/instagram\.com/.test(ref)) src = 'instagram';
+            else if (/tiktok\.com/.test(ref)) src = 'tiktok';
+            else if (/google\.com|google\.co/.test(ref)) src = 'google';
+            else if (/youtube\.com|youtu\.be/.test(ref)) src = 'youtube';
+            else if (/twitter\.com|t\.co/.test(ref)) src = 'twitter';
+            else if (/whatsapp\.com/.test(ref)) src = 'whatsapp';
+        }
+
+        if (src) {
+            sessionStorage.setItem('utm_source', src.toLowerCase());
+        }
+    }, []);
+
     // Fetch public Settings (pricing + videos)
     useEffect(() => {
         fetch('/api/public-settings')
