@@ -52,7 +52,7 @@ const FAQS = [
     { q: 'Berapa lama saya bisa akses materinya?', a: 'Seumur hidup. Dan setiap kali ada update strategi atau tools baru yang kami tambahkan, kamu dapat aksesnya gratis. Ini bukan langganan bulanan , bayar sekali, punya selamanya.' },
     { q: 'Bagaimana cara daftar dan bayarnya?', a: 'Klik tombol daftar, isi data, pilih metode bayar (transfer bank atau QRIS). Setelah konfirmasi transfer, akses langsung dikirim ke emailmu. Prosesnya 5 menit.' },
     { q: 'Berapa lama setelah bayar saya dapat aksesnya?', a: 'Rata-rata kurang dari 2 jam. Maksimal 1x24 jam di hari kerja. Kami verifikasi cepat , kamu tidak akan dibiarkan waiting lama.' },
-    { q: 'Ada garansinya? Bagaimana kalau tidak cocok?', a: 'Ada garansi uang kembali 7 hari penuh, 100%, tanpa pertanyaan. Kalau dalam 7 hari pertama kamu merasa ini tidak sesuai harapan , kami kembalikan semua uangmu. Risikonya ada di kami, bukan di kamu.' },
+    { q: 'Ada garansinya? Bagaimana kalau tidak cocok?', a: 'Ada garansi uang kembali dengan syarat dan ketentuan berlaku.' },
     { q: 'Apakah beneran bisa dapat dollar dari Indonesia?', a: 'Ya, bisa. Di Modul 6 kita bahas langkah demi langkah cara daftar Facebook PRO dari Indonesia, syarat minimum yang sering disalahpahami, dan cara menarik dollar ke rekening lokal. Sudah banyak alumni kami yang membuktikan ini.' },
 ];
 
