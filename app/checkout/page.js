@@ -254,7 +254,7 @@ export default function CheckoutPage() {
                 </div>
 
                 <p style={{ textAlign: 'center', marginTop: 16, fontSize: '.77rem', color: 'var(--muted)', lineHeight: 1.8 }}>
-                    🛡️ Data kamu aman &nbsp;·&nbsp; 🔒 Enkripsi SSL &nbsp;·&nbsp; ✅ Garansi 7 hari uang kembali
+                    🛡️ Data kamu aman &nbsp;·&nbsp; 🔒 Enkripsi SSL &nbsp;·&nbsp; ✅ Garansi uang kembali (S&K berlaku)
                 </p>
             </div>
 

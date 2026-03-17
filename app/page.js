@@ -788,7 +788,7 @@ export default function HomePage() {
 
 
 
-                        <p className="guarantee">Garansi uang kembali 7 hari jika tidak puas, tanpa pertanyaan</p>
+                        <p className="guarantee">Garansi uang kembali dengan syarat dan ketentuan berlaku</p>
                     </div>
                 </div>
             </section>
@@ -824,7 +824,7 @@ export default function HomePage() {
                     Ya, Saya Mau Mulai Sekarang →
                 </Link>
                 <p style={{ marginTop: 16, fontSize: '.82rem', color: '#aaaacc' }}>
-                    Garansi uang kembali 7 hari &nbsp;·&nbsp; Tidak ada pertanyaan &nbsp;·&nbsp; Pembayaran aman
+                    Garansi uang kembali (S&K berlaku) &nbsp;·&nbsp; Pembayaran aman
                 </p>
             </section>
 
@@ -837,7 +837,7 @@ export default function HomePage() {
                         <div className="footer-badges">
                             <span className="footer-badge">500+ Alumni</span>
                             <span className="footer-badge">4.9 Rating</span>
-                            <span className="footer-badge">Garansi 7 Hari</span>
+                            <span className="footer-badge">Bergaransi</span>
                         </div>
                     </div>
 
@@ -856,7 +856,7 @@ export default function HomePage() {
                         <a href={`https://wa.me/${pricing.waAdmin}`} target="_blank" rel="noopener noreferrer" className="footer-link" style={{ color: '#25D366', fontWeight: 700 }}>
                             💬 Chat WhatsApp
                         </a>
-                        <span className="footer-link-plain">Garansi Uang Kembali 7 Hari</span>
+                        <span className="footer-link-plain">Garansi Uang Kembali (S&K Berlaku)</span>
                         <span className="footer-link-plain">Pembayaran 100% Aman</span>
                         <span className="footer-link-plain">Akses Seumur Hidup</span>
                         <span className="footer-link-plain">Update Materi Gratis</span>
