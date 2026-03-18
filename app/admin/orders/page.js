@@ -243,8 +243,8 @@ export default function AdminOrdersPage() {
             )}
 
             <div className="admin-table-wrap">
-                <div style={{ overflowX: 'auto' }}>
-                    <table>
+                <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: '10px' }}>
+                    <table style={{ minWidth: '900px' }}>
                         <thead>
                             <tr>
                                 <th><input type="checkbox" checked={selected.length === orders.length && orders.length > 0} onChange={toggleAll} /></th>
@@ -302,7 +302,7 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* Pagination */}
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 8, padding: '16px' }}>
                     {Array.from({ length: Math.ceil(total / 20) }, (_, i) => i + 1).map(p => (
                         <button
                             key={p}

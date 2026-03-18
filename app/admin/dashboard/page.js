@@ -329,8 +329,8 @@ export default function AdminDashboard() {
                         <p>Belum ada order masuk</p>
                     </div>
                 ) : (
-                    <div style={{ overflowX: 'auto' }}>
-                        <table className="dash-table">
+                    <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: '10px' }}>
+                        <table className="dash-table" style={{ minWidth: '700px' }}>
                             <thead>
                                 <tr>
                                     <th>Nama</th>
