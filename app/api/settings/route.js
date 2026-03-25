@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 
 const KEYS = [
     'pixelId', 'pixelAccessToken', 'pixelTestEventCode',
+    'tiktokPixelId', 'tiktokAccessToken', 'tiktokTestEventCode',
     'smtpHost', 'smtpPort', 'smtpUser', 'smtpPass', 'smtpFrom',
     'telegramBotToken', 'telegramChatId', 'emailTemplate', 'productLink',
     'video1Url', 'video2Url', 'video3Url',

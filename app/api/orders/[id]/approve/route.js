@@ -4,6 +4,7 @@ import Order from '@/lib/models/Order';
 import Settings from '@/lib/models/Settings';
 import { sendApprovalEmail } from '@/lib/sendEmail';
 import { firePurchaseEvent } from '@/lib/facebookPixel';
+import { fireTikTokPurchaseEvent } from '@/lib/tiktokPixel';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
 
@@ -55,6 +56,28 @@ export async function POST(request, { params }) {
                 console.log('[Approve] Pixel Purchase event fired successfully for order', order._id);
             } else {
                 console.error('[Approve] Pixel event FAILED for order', order._id, pixelResult);
+            }
+        }
+
+        // Fire TikTok Pixel Purchase event via Events API
+        if (!order.tiktokEventFired) {
+            const [ttPixelIdSetting, ttTokenSetting, ttTestCodeSetting] = await Promise.all([
+                Settings.findOne({ key: 'tiktokPixelId' }),
+                Settings.findOne({ key: 'tiktokAccessToken' }),
+                Settings.findOne({ key: 'tiktokTestEventCode' }),
+            ]);
+            const ttResult = await fireTikTokPurchaseEvent({
+                order,
+                pixelId: ttPixelIdSetting?.value,
+                accessToken: ttTokenSetting?.value,
+                testEventCode: ttTestCodeSetting?.value,
+            });
+            if (ttResult?.success) {
+                order.tiktokEventFired = true;
+                await order.save();
+                console.log('[Approve] TikTok Pixel event fired successfully for order', order._id);
+            } else if (ttResult?.reason !== 'not_configured') {
+                console.error('[Approve] TikTok Pixel event FAILED for order', order._id, ttResult);
             }
         }
 

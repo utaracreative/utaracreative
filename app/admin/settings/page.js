@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-const TABS = ['Pixel FB', 'Email / SMTP', 'Video Bukti', 'Notifikasi & CS', 'Produk', 'Bank Transfer'];
+const TABS = ['Pixel FB', 'Pixel TikTok', 'Email / SMTP', 'Video Bukti', 'Notifikasi & CS', 'Produk', 'Bank Transfer'];
 
 export default function AdminSettingsPage() {
     const [tab, setTab] = useState(0);
@@ -230,8 +230,36 @@ export default function AdminSettingsPage() {
                     </div>
                 )}
 
-                {/* === EMAIL TAB === */}
+                {/* === TIKTOK PIXEL TAB === */}
                 {tab === 1 && (
+                    <div>
+                        <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>🎵 TikTok Pixel & Events API</h3>
+                        <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginBottom: 24 }}>
+                            Digunakan untuk tracking event <strong>CompletePayment</strong> ke TikTok Ads Manager via server-side Events API.
+                        </p>
+                        <div className="form-group">
+                            <label className="form-label">TikTok Pixel ID</label>
+                            <input className="form-input" placeholder="contoh: CXXXXXXXXXXXXXXX" value={settings.tiktokPixelId || ''} onChange={e => set('tiktokPixelId', e.target.value)} />
+                            <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Temukan di TikTok Ads Manager → Assets → Events → Manage → Pixel ID</p>
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">Access Token (Events API)</label>
+                            <input className="form-input" type="password" placeholder="Paste token dari TikTok Events Manager" value={settings.tiktokAccessToken || ''} onChange={e => set('tiktokAccessToken', e.target.value)} />
+                            <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>TikTok Ads Manager → Assets → Events → Web Events → Events API → Generate Access Token</p>
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">Test Event Code (Opsional)</label>
+                            <input className="form-input" placeholder="TEST_CODE123" value={settings.tiktokTestEventCode || ''} onChange={e => set('tiktokTestEventCode', e.target.value)} />
+                            <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Kosongkan saat sudah production. Pakai untuk debug di Test Events.</p>
+                        </div>
+                        <div style={{ background: 'linear-gradient(135deg, #fff0f6, #ffe8f0)', border: '1.5px solid rgba(255,0,80,.2)', borderRadius: 12, padding: '14px 16px', fontSize: '.83rem', color: '#7a0030' }}>
+                            🎵 Event <strong>CompletePayment</strong> akan otomatis dikirim setelah admin approve order, termasuk nilai transaksi dan email (hashed SHA-256).
+                        </div>
+                    </div>
+                )}
+
+                {/* === EMAIL TAB === */}
+                {tab === 2 && (
                     <div>
                         <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>📧 Konfigurasi Email / SMTP</h3>
                         <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginBottom: 24 }}>
@@ -290,7 +318,7 @@ export default function AdminSettingsPage() {
                 )}
 
                 {/* === VIDEO BUKTI TAB === */}
-                {tab === 2 && (
+                {tab === 3 && (
                     <div>
                         <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>🎬 Video Bukti Hasil</h3>
                         <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginBottom: 24 }}>
@@ -319,7 +347,7 @@ export default function AdminSettingsPage() {
                 )}
 
                 {/* === NOTIF TAB === */}
-                {tab === 3 && (
+                {tab === 4 && (
                     <div>
                         <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>🔔 Notifikasi & WhatsApp CS</h3>
                         <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginBottom: 24 }}>
@@ -363,7 +391,7 @@ export default function AdminSettingsPage() {
                 )}
 
                 {/* === PRODUCT LINK TAB === */}
-                {tab === 4 && (
+                {tab === 5 && (
                     <div>
                         <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>Produk & Harga</h3>
                         <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginBottom: 24 }}>
@@ -474,7 +502,7 @@ export default function AdminSettingsPage() {
 
 
                 {/* === BANK TAB === */}
-                {tab === 5 && (
+                {tab === 6 && (
                     <div>
                         <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, marginBottom: 6 }}>🏦 Kelola Bank Transfer</h3>
                         <p style={{ color: 'var(--muted)', fontSize: '.88rem', marginBottom: 24 }}>
