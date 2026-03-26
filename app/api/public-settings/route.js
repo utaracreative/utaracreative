@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // Public keys safe to expose to anyone visiting the landing page
 const PUBLIC_KEYS = [
     'hargaAsli', 'hargaPromo', 'seatTersisa', 'seatTotal', 'namaKelas', 'badgeText',
-    'video1Url', 'video2Url', 'video3Url', 'pixelId'
+    'video1Url', 'video2Url', 'video3Url', 'pixelId', 'waAdmin'
 ];
 
 export async function GET() {
