@@ -191,8 +191,9 @@ export default function CheckoutPage() {
                         {/* Phone */}
                         <div className="form-group">
                             <label className="form-label">📱 Nomor WhatsApp *</label>
-                            <input className="form-input" type="tel" placeholder="contoh: 08123456789"
-                                value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+                            <input className="form-input" type="text" inputMode="tel" placeholder="contoh: 08123456789"
+                                maxLength={15} autoComplete="tel"
+                                value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value.replace(/[^0-9+]/g, '') })} />
                         </div>
 
                         {/* Bank Cards */}
