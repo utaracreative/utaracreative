@@ -510,8 +510,8 @@ export default function HomePage() {
                     </div>
                 </div>
 
-                <h3 className="section-title" style={{ fontSize: '1.5rem', marginTop: '64px', marginBottom: '8px' }}>Masih Ragu? Ini Bukti Screenshot<br />Member Lainnya!</h3>
-                <p className="section-sub">Mereka yang sudah rutin dapat views ratusan ribu hingga jutaan dari ilmu yang sama.</p>
+                <h3 className="section-title" style={{ fontSize: '1.5rem', marginTop: '64px', marginBottom: '8px' }}>Bukan Cuma Teori, Ini Bukti<br />Nyata dari Akun Kami!</h3>
+                <p className="section-sub">Dengan strategi yang sama, akun ini berhasil menembus <strong style={{color: 'var(--clay-orange)'}}>230.000 Followers</strong> dalam waktu <strong>kurang dari 1 bulan</strong>.</p>
                 <div
                     className="member-results-grid-wrap"
                     ref={memberScrollRef}
