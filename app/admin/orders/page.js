@@ -61,7 +61,11 @@ export default function AdminOrdersPage() {
             const res = await fetch(`/api/orders/${confirmApprove._id}/approve`, { method: 'POST' });
             const data = await res.json();
             if (res.ok && data.success) {
-                showToast('✅ Order diapprove! Email & akses terkirim ke buyer.');
+                if (data.emailWarning) {
+                    showToast('✅ Order diapprove! ⚠️ Email GAGAL terkirim — kirim ulang manual.');
+                } else {
+                    showToast('✅ Order diapprove! Email & akses terkirim ke buyer.');
+                }
             } else {
                 showToast('⚠️ Approve gagal: ' + (data.error || 'Coba lagi'));
             }

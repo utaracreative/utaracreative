@@ -27,12 +27,17 @@ export async function POST(request, { params }) {
         const productLinkSetting = await Settings.findOne({ key: 'productLink' });
         const productLink = productLinkSetting?.value || '';
 
-        // Send approval email
+        // Send approval email — always retry if not yet sent
+        let emailError = null;
         if (!order.emailSent) {
             const emailResult = await sendApprovalEmail({ order, productLink });
             if (emailResult.success) {
                 order.emailSent = true;
                 await order.save();
+                console.log('[Approve] Email sent successfully to', order.email);
+            } else {
+                emailError = emailResult.error;
+                console.error('[Approve] Email FAILED for order', order._id, emailResult.error);
             }
         }
 
@@ -109,7 +114,7 @@ export async function POST(request, { params }) {
                     `💵 *Revenue:*`,
                     `┗ \`Rp ${order.totalAmount.toLocaleString('id-ID')}\` ✅`,
                     ``,
-                    `📨 _Email akses kelas sudah dikirim ke pembeli._`,
+                    `📨 _${emailError ? '⚠️ GAGAL kirim email akses ke buyer! Error: ' + emailError : 'Email akses kelas sudah dikirim ke pembeli.'}_`,
                     ``,
                     `━━━━━━━━━━━━━━━━━━━━`,
                     `🆔 \`${order._id}\``,
@@ -130,7 +135,11 @@ export async function POST(request, { params }) {
             }
         }
 
-        return NextResponse.json({ success: true, order });
+        return NextResponse.json({ 
+            success: true, 
+            order,
+            ...(emailError && { emailWarning: `Email gagal dikirim: ${emailError}` })
+        });
     } catch (err) {
         console.error(err);
         return NextResponse.json({ error: 'Server error' }, { status: 500 });
