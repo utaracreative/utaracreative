@@ -441,11 +441,16 @@ export default function AdminSettingsPage() {
                             // Parse the existing links or start with an empty array
                             let links = [];
                             try {
-                                links = settings.productLink ? JSON.parse(settings.productLink) : [''];
-                                if (!Array.isArray(links)) links = [settings.productLink];
+                                const parsed = settings.productLink ? JSON.parse(settings.productLink) : [{ name: '', url: '' }];
+                                if (Array.isArray(parsed)) {
+                                    links = parsed.map(item => typeof item === 'string' ? { name: '', url: item } : item);
+                                } else {
+                                    links = [{ name: '', url: settings.productLink }];
+                                }
                             } catch {
-                                links = settings.productLink ? [settings.productLink] : [''];
+                                links = settings.productLink ? [{ name: '', url: settings.productLink }] : [{ name: '', url: '' }];
                             }
+                            if (links.length === 0) links = [{ name: '', url: '' }];
 
                             const updateLink = (index, value) => {
                                 const newLinks = [...links];
@@ -454,25 +459,34 @@ export default function AdminSettingsPage() {
                             };
 
                             const addLink = () => {
-                                set('productLink', JSON.stringify([...links, '']));
+                                set('productLink', JSON.stringify([...links, { name: '', url: '' }]));
                             };
 
                             const removeLink = (index) => {
                                 const newLinks = links.filter((_, i) => i !== index);
-                                if (newLinks.length === 0) newLinks.push('');
+                                if (newLinks.length === 0) newLinks.push({ name: '', url: '' });
                                 set('productLink', JSON.stringify(newLinks));
                             };
 
                             return (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
                                     {links.map((link, i) => (
-                                        <div key={i} style={{ display: 'flex', gap: 8 }}>
+                                        <div key={i} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                            <input
+                                                className="form-input"
+                                                type="text"
+                                                placeholder="Nama Tombol (misal: Video 1)"
+                                                value={link.name || ''}
+                                                onChange={e => updateLink(i, { ...link, name: e.target.value })}
+                                                style={{ flex: 1, minWidth: '150px' }}
+                                            />
                                             <input
                                                 className="form-input"
                                                 type="url"
                                                 placeholder="https://notion.so/... atau https://teachable.com/..."
-                                                value={link}
-                                                onChange={e => updateLink(i, e.target.value)}
+                                                value={link.url || ''}
+                                                onChange={e => updateLink(i, { ...link, url: e.target.value })}
+                                                style={{ flex: 2, minWidth: '250px' }}
                                             />
                                             <button
                                                 onClick={() => removeLink(i)}
