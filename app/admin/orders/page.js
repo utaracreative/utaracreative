@@ -302,21 +302,65 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* Pagination */}
-                <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 8, padding: '16px' }}>
-                    {Array.from({ length: Math.ceil(total / 20) }, (_, i) => i + 1).map(p => (
-                        <button
-                            key={p}
-                            onClick={() => setPage(p)}
-                            style={{
-                                width: 36, height: 36, borderRadius: 10, border: '2px solid',
-                                cursor: 'pointer', fontWeight: 700, fontFamily: 'inherit', fontSize: '.85rem',
-                                background: page === p ? 'var(--clay-orange)' : '#fff',
-                                color: page === p ? '#fff' : 'var(--muted)',
-                                borderColor: page === p ? 'var(--clay-orange)' : 'rgba(0,0,0,.08)',
-                            }}
-                        >{p}</button>
-                    ))}
-                </div>
+                {(() => {
+                    const totalPages = Math.ceil(total / 20);
+                    if (totalPages <= 1) return null;
+
+                    // Build page number list with ellipsis
+                    const getPages = () => {
+                        const pages = [];
+                        if (totalPages <= 7) {
+                            for (let i = 1; i <= totalPages; i++) pages.push(i);
+                            return pages;
+                        }
+                        pages.push(1);
+                        if (page > 3) pages.push('...');
+                        for (let i = Math.max(2, page - 1); i <= Math.min(totalPages - 1, page + 1); i++) pages.push(i);
+                        if (page < totalPages - 2) pages.push('...');
+                        pages.push(totalPages);
+                        return pages;
+                    };
+
+                    const btnStyle = (active) => ({
+                        minWidth: 36, height: 36, borderRadius: 10, border: '2px solid',
+                        cursor: 'pointer', fontWeight: 700, fontFamily: 'inherit', fontSize: '.85rem',
+                        padding: '0 10px',
+                        background: active ? 'var(--clay-orange)' : '#fff',
+                        color: active ? '#fff' : 'var(--muted)',
+                        borderColor: active ? 'var(--clay-orange)' : 'rgba(0,0,0,.08)',
+                        boxShadow: active ? '0 3px 0 rgba(255,159,67,.3)' : '0 2px 0 rgba(0,0,0,.05)',
+                        transition: 'all .15s',
+                    });
+
+                    return (
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6, padding: '16px', flexWrap: 'nowrap' }}>
+                            {/* Prev */}
+                            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
+                                style={{ ...btnStyle(false), opacity: page === 1 ? 0.4 : 1, cursor: page === 1 ? 'not-allowed' : 'pointer' }}>
+                                ‹
+                            </button>
+
+                            {/* Page numbers */}
+                            {getPages().map((p, i) =>
+                                p === '...'
+                                    ? <span key={`dot-${i}`} style={{ color: 'var(--muted)', fontWeight: 700, padding: '0 2px', userSelect: 'none' }}>…</span>
+                                    : <button key={p} onClick={() => setPage(p)} style={btnStyle(page === p)}>{p}</button>
+                            )}
+
+                            {/* Next */}
+                            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                                style={{ ...btnStyle(false), opacity: page === totalPages ? 0.4 : 1, cursor: page === totalPages ? 'not-allowed' : 'pointer' }}>
+                                ›
+                            </button>
+
+                            {/* Page info */}
+                            <span style={{ fontSize: '.8rem', color: 'var(--muted)', fontWeight: 600, marginLeft: 8, whiteSpace: 'nowrap' }}>
+                                {page} / {totalPages}
+                            </span>
+                        </div>
+                    );
+                })()}
+
             </div>
 
             {/* Detail Modal */}
