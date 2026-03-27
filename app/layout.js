@@ -1,6 +1,7 @@
 import { Plus_Jakarta_Sans, Nunito } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const jakarta = Plus_Jakarta_Sans({
     subsets: ['latin'],
@@ -47,6 +48,7 @@ export default function RootLayout({ children }) {
             <body>
                 <MetaPixel />
                 {children}
+                <SpeedInsights />
             </body>
         </html>
     );
