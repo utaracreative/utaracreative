@@ -3,6 +3,7 @@ import dbConnect from '@/lib/db';
 import Settings from '@/lib/models/Settings';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { revalidatePath } from 'next/cache';
 
 const KEYS = [
     'pixelId', 'pixelAccessToken', 'pixelTestEventCode',
@@ -47,6 +48,14 @@ export async function PUT(request) {
             }
         }));
         await Settings.bulkWrite(ops);
+
+        // On-demand cache invalidation: purge CDN cache for public endpoints
+        // so visitors immediately see updated pricing/settings without waiting for TTL
+        try {
+            revalidatePath('/api/public-settings');
+            revalidatePath('/api/banks');
+        } catch (_) { /* revalidatePath is a no-op in non-Vercel environments */ }
+
         return NextResponse.json({ success: true });
     } catch (err) {
         return NextResponse.json({ error: 'Server error' }, { status: 500 });

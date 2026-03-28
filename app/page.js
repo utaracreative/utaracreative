@@ -736,7 +736,7 @@ export default function HomePage() {
             <section id="pricing" className="reveal" style={{ textAlign: 'center' }}>
                 <div className="section-tag">Investasi</div>
                 <h2 className="section-title">Harga Segelas Kopi→ Penghasilan<br />Dollar Seumur Hidup</h2>
-                <p className="section-sub" style={{ margin: '0 auto 32px' }}>Harga perdana Rp 99.000 , naik ke Rp 497.000 setelah 50 pendaftar pertama habis.</p>
+                <p className="section-sub" style={{ margin: '0 auto 32px' }}>Harga perdana {fmtRp(pricing.hargaPromo)} , naik ke {fmtRp(pricing.hargaAsli)} setelah {pricing.seatTotal} pendaftar pertama habis.</p>
 
                 {/* Countdown */}
                 <div className="countdown-wrap" style={{ marginBottom: 28 }}>
@@ -853,9 +853,7 @@ export default function HomePage() {
                     {/* Legal & Trust */}
                     <div className="footer-col">
                         <div className="footer-col-title">Dukungan</div>
-                        <a href={`https://wa.me/${pricing.waAdmin}`} target="_blank" rel="noopener noreferrer" className="footer-link" style={{ color: '#25D366', fontWeight: 700 }}>
-                            💬 Chat WhatsApp
-                        </a>
+
                         <span className="footer-link-plain">Garansi Uang Kembali (S&K Berlaku)</span>
                         <span className="footer-link-plain">Pembayaran 100% Aman</span>
                         <span className="footer-link-plain">Akses Seumur Hidup</span>

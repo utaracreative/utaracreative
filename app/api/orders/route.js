@@ -57,9 +57,14 @@ export async function POST(request) {
             return NextResponse.json({ error: 'Bank tidak ditemukan' }, { status: 400 });
         }
 
-        // Check dynamic price from DB, otherwise default to 99000
-        const hargaPromoSetting = await Settings.findOne({ key: 'hargaPromo' });
-        const baseAmount = hargaPromoSetting?.value ? Number(hargaPromoSetting.value) : 99000;
+        // Batch load all needed settings in ONE query
+        const settingsArr = await Settings.find({
+            key: { $in: ['hargaPromo', 'seatTersisa', 'telegramBotToken', 'telegramChatId'] }
+        }).lean();
+        const settingsMap = {};
+        settingsArr.forEach(s => { settingsMap[s.key] = s.value; });
+
+        const baseAmount = settingsMap['hargaPromo'] ? Number(settingsMap['hargaPromo']) : 99000;
         const uniqueCode = generateUniqueCode();
         const totalAmount = baseAmount + uniqueCode;
 
@@ -91,8 +96,7 @@ export async function POST(request) {
 
         // Auto-decrement seatTersisa (floor at 0)
         try {
-            const seatSetting = await Settings.findOne({ key: 'seatTersisa' });
-            const current = parseInt(seatSetting?.value || '0', 10);
+            const current = parseInt(settingsMap['seatTersisa'] || '0', 10);
             if (current > 0) {
                 await Settings.updateOne(
                     { key: 'seatTersisa' },
@@ -106,13 +110,8 @@ export async function POST(request) {
 
         // Telegram Notification for New Order
         try {
-            const [botTokenSetting, chatIdSetting] = await Promise.all([
-                Settings.findOne({ key: 'telegramBotToken' }),
-                Settings.findOne({ key: 'telegramChatId' })
-            ]);
-
-            const botToken = botTokenSetting?.value;
-            const chatId = chatIdSetting?.value;
+            const botToken = settingsMap['telegramBotToken'];
+            const chatId = settingsMap['telegramChatId'];
 
             if (botToken && chatId) {
                 const now = new Date().toLocaleString('id-ID', {
@@ -178,23 +177,6 @@ export async function GET(request) {
         const q = searchParams.get('q') || '';
         const page = parseInt(searchParams.get('page') || '1');
         const limit = parseInt(searchParams.get('limit') || '20');
-
-        // Background cleanup: remove payment proofs older than 2 hours for approved orders
-        try {
-            const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
-            Order.updateMany({
-                status: 'approved',
-                paymentProofUrl: { $ne: '' },
-                $or: [
-                    { approvedAt: { $lt: twoHoursAgo } },
-                    { approvedAt: { $exists: false }, updatedAt: { $lt: twoHoursAgo } }
-                ]
-            }, { $set: { paymentProofUrl: '' } }).exec().catch(err => {
-                console.error('[Bulk Cleanup Error]', err);
-            });
-        } catch (cleanupErr) {
-            console.error('[Bulk Cleanup Error]', cleanupErr);
-        }
 
         const filter = {};
         if (status && status !== 'all') filter.status = status;

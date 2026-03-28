@@ -26,12 +26,12 @@ export async function POST(request) {
             await Order.deleteMany({ _id: { $in: ids } });
             results.success = ids.length;
         } else if (action === 'approve') {
-            const productLinkSetting = await Settings.findOne({ key: 'productLink' });
-            const [pixelIdS, tokenS, testS] = await Promise.all([
-                Settings.findOne({ key: 'pixelId' }),
-                Settings.findOne({ key: 'pixelAccessToken' }),
-                Settings.findOne({ key: 'pixelTestEventCode' }),
-            ]);
+            // ONE batch query for all settings needed
+            const settingsArr = await Settings.find({
+                key: { $in: ['productLink', 'pixelId', 'pixelAccessToken', 'pixelTestEventCode'] }
+            }).lean();
+            const sm = {};
+            settingsArr.forEach(s => { sm[s.key] = s.value; });
 
             for (const id of ids) {
                 try {
@@ -41,11 +41,11 @@ export async function POST(request) {
                     order.approvedAt = new Date();
                     await order.save();
                     if (!order.emailSent) {
-                        const r = await sendApprovalEmail({ order, productLink: productLinkSetting?.value });
+                        const r = await sendApprovalEmail({ order, productLink: sm['productLink'] });
                         if (r.success) { order.emailSent = true; await order.save(); }
                     }
                     if (!order.pixelEventFired) {
-                        await firePurchaseEvent({ order, pixelId: pixelIdS?.value, accessToken: tokenS?.value, testEventCode: testS?.value });
+                        await firePurchaseEvent({ order, pixelId: sm['pixelId'], accessToken: sm['pixelAccessToken'], testEventCode: sm['pixelTestEventCode'] });
                         order.pixelEventFired = true;
                         await order.save();
                     }

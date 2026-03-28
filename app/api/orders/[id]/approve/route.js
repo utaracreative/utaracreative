@@ -23,9 +23,14 @@ export async function POST(request, { params }) {
         order.approvedAt = new Date();
         await order.save();
 
-        // Get product link
-        const productLinkSetting = await Settings.findOne({ key: 'productLink' });
-        const productLink = productLinkSetting?.value || '';
+        // ONE batch query for all settings needed
+        const settingsArr = await Settings.find({
+            key: { $in: ['productLink', 'pixelId', 'pixelAccessToken', 'pixelTestEventCode', 'tiktokPixelId', 'tiktokAccessToken', 'tiktokTestEventCode', 'telegramBotToken', 'telegramChatId'] }
+        }).lean();
+        const sm = {};
+        settingsArr.forEach(s => { sm[s.key] = s.value; });
+
+        const productLink = sm['productLink'] || '';
 
         // Send approval email — always retry if not yet sent
         let emailError = null;
@@ -43,16 +48,11 @@ export async function POST(request, { params }) {
 
         // Fire Facebook Pixel Purchase event via Conversions API
         if (!order.pixelEventFired) {
-            const [pixelIdSetting, tokenSetting, testCodeSetting] = await Promise.all([
-                Settings.findOne({ key: 'pixelId' }),
-                Settings.findOne({ key: 'pixelAccessToken' }),
-                Settings.findOne({ key: 'pixelTestEventCode' }),
-            ]);
             const pixelResult = await firePurchaseEvent({
                 order,
-                pixelId: pixelIdSetting?.value,
-                accessToken: tokenSetting?.value,
-                testEventCode: testCodeSetting?.value,
+                pixelId: sm['pixelId'],
+                accessToken: sm['pixelAccessToken'],
+                testEventCode: sm['pixelTestEventCode'],
             });
             // Only mark as fired if the API call actually succeeded
             if (pixelResult?.success) {
@@ -66,16 +66,11 @@ export async function POST(request, { params }) {
 
         // Fire TikTok Pixel Purchase event via Events API
         if (!order.tiktokEventFired) {
-            const [ttPixelIdSetting, ttTokenSetting, ttTestCodeSetting] = await Promise.all([
-                Settings.findOne({ key: 'tiktokPixelId' }),
-                Settings.findOne({ key: 'tiktokAccessToken' }),
-                Settings.findOne({ key: 'tiktokTestEventCode' }),
-            ]);
             const ttResult = await fireTikTokPurchaseEvent({
                 order,
-                pixelId: ttPixelIdSetting?.value,
-                accessToken: ttTokenSetting?.value,
-                testEventCode: ttTestCodeSetting?.value,
+                pixelId: sm['tiktokPixelId'],
+                accessToken: sm['tiktokAccessToken'],
+                testEventCode: sm['tiktokTestEventCode'],
             });
             if (ttResult?.success) {
                 order.tiktokEventFired = true;
@@ -87,13 +82,8 @@ export async function POST(request, { params }) {
         }
 
         // Telegram Notification
-        const [botTokenSetting, chatIdSetting] = await Promise.all([
-            Settings.findOne({ key: 'telegramBotToken' }),
-            Settings.findOne({ key: 'telegramChatId' })
-        ]);
-
-        const botToken = botTokenSetting?.value;
-        const chatId = chatIdSetting?.value;
+        const botToken = sm['telegramBotToken'];
+        const chatId = sm['telegramChatId'];
 
         if (botToken && chatId) {
             try {

@@ -5,11 +5,16 @@ import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
 
 // Public endpoint: only active banks (for checkout page)
+// Cache for 5 minutes — bank data rarely changes
+export const revalidate = 300;
+
 export async function GET() {
     try {
         await dbConnect();
         const banks = await BankAccount.find({ isActive: true }).sort({ createdAt: -1 }).lean();
-        return NextResponse.json({ banks });
+        const res = NextResponse.json({ banks });
+        res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+        return res;
     } catch (err) {
         console.error('[banks GET]', err);
         return NextResponse.json({ error: 'Server error' }, { status: 500 });

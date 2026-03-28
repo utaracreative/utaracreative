@@ -20,7 +20,9 @@ export async function GET(request, { params }) {
             if (s && s.value) waAdmin = s.value;
         } catch { }
 
-        return NextResponse.json({ order: { ...order, waAdmin } });
+        const res = NextResponse.json({ order: { ...order, waAdmin } });
+        res.headers.set('Cache-Control', 'no-store');
+        return res;
     } catch (err) {
         return NextResponse.json({ error: 'Server error' }, { status: 500 });
     }
@@ -48,12 +50,14 @@ export async function PATCH(request, { params }) {
         if (body.paymentProofUrl && order) {
             try {
                 const Settings = (await import('@/lib/models/Settings')).default;
-                const [botTokenSetting, chatIdSetting] = await Promise.all([
-                    Settings.findOne({ key: 'telegramBotToken' }),
-                    Settings.findOne({ key: 'telegramChatId' })
-                ]);
-                const botToken = botTokenSetting?.value;
-                const chatId = chatIdSetting?.value;
+                // ONE batch query for both Telegram settings
+                const settingsArr = await Settings.find({
+                    key: { $in: ['telegramBotToken', 'telegramChatId'] }
+                }).lean();
+                const sm = {};
+                settingsArr.forEach(s => { sm[s.key] = s.value; });
+                const botToken = sm['telegramBotToken'];
+                const chatId = sm['telegramChatId'];
 
                 if (botToken && chatId) {
                     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
