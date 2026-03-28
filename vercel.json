@@ -1,11 +1,11 @@
 {
   "crons": [
     {
-      "path": "/api/cron/reminders?token=4707887ff7e67ecb7544ef121eac82462caf652cf63a5aec",
+      "path": "/api/cron/reminders",
       "schedule": "0 9 * * *"
     },
     {
-      "path": "/api/cron/cleanup?token=4707887ff7e67ecb7544ef121eac82462caf652cf63a5aec",
+      "path": "/api/cron/cleanup",
       "schedule": "0 * * * *"
     }
   ]

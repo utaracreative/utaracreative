@@ -10,10 +10,15 @@ export async function GET(request) {
     // Set CRON_SECRET in your .env.local to secure this route
     const { searchParams } = new URL(request.url);
     const token = searchParams.get('token');
+    const authHeader = request.headers.get('authorization');
     const expectedToken = process.env.CRON_SECRET;
 
-    if (expectedToken && token !== expectedToken) {
-        return NextResponse.json({ error: 'Unauthorized - Invalid Token' }, { status: 401 });
+    if (expectedToken) {
+        const isQueryValid = token === expectedToken;
+        const isHeaderValid = authHeader === `Bearer ${expectedToken}`;
+        if (!isQueryValid && !isHeaderValid) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
     }
 
     try {
