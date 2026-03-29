@@ -31,7 +31,6 @@ const MODULES = [
 const BONUS = [
     { icon: '📋', title: 'The Ultimate AI Prompt Vault, 500+ sistem prompt rahasia copy-paste siap produksi', val: 'Rp 197.000', color: '#4d96ff' },
     { icon: '🎬', title: 'Viral Video Blueprint, Struktur hook & script pemancing atensi jutaan view', val: 'Rp 150.000', color: '#ff6b9d' },
-    { icon: '📅', title: '30-Day Content Mastery Engine, Sistem auto-pilot ide konten sebulan penuh', val: 'Rp 97.000', color: '#ffd93d' },
     { icon: '💬', title: 'Elite Creator Circle, Akses seumur hidup komunitas premium + sesi tanya jawab', val: 'Rp 300.000', color: '#6bcb77' },
     { icon: '📖', title: 'FB PRO Monetization Playbook, Peta jalan rahasia cairkan dollar pertama', val: 'Rp 127.000', color: '#c77dff' },
 ];
@@ -773,9 +772,8 @@ export default function HomePage() {
                                 'Akses Seumur Hidup + Update Materi Gratis',
                                 'The Ultimate AI Prompt Vault (Bonus #1)',
                                 'Viral Video Blueprint (Bonus #2)',
-                                '30-Day Content Mastery Engine (Bonus #3)',
-                                'Elite Creator Circle Lifetime (Bonus #4)',
-                                'FB PRO Monetization Playbook (Bonus #5)',
+                                'Elite Creator Circle Lifetime (Bonus #3)',
+                                'FB PRO Monetization Playbook (Bonus #4)',
                             ].map(item => <li key={item}>{item}</li>)}
                         </ul>
 
