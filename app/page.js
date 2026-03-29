@@ -94,6 +94,7 @@ export default function HomePage() {
     const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 23, seatTotal: 50, namaKelas: 'Kelas AI Konten Viral + FB PRO', badgeText: '🔥 Harga Perdana , Hemat 80%', waAdmin: '6281234567890' });
     const [testiIndex, setTestiIndex] = useState(0);
     const popupIndexRef = useRef(0);
+    const [realPopups, setRealPopups] = useState([]);
     const statsRef = useRef(null);
     const videoScrollRef = useRef(null);
     const [isVideoHovered, setIsVideoHovered] = useState(false);
@@ -156,6 +157,9 @@ export default function HomePage() {
                     badgeText: s.badgeText || prev.badgeText,
                     waAdmin: s.waAdmin || prev.waAdmin,
                 }));
+                if (d.recentOrders && d.recentOrders.length > 0) {
+                    setRealPopups(d.recentOrders);
+                }
             }).catch(() => { });
     }, []);
 
@@ -244,11 +248,25 @@ export default function HomePage() {
 
     // Sale popup
     useEffect(() => {
+        const activePopups = realPopups.length > 0 ? realPopups : SALE_POPUPS;
+        
         const show = () => {
-            const p = SALE_POPUPS[popupIndexRef.current % SALE_POPUPS.length];
+            const p = activePopups[popupIndexRef.current % activePopups.length];
+            
+            // Format time if dynamic timestamp is provided
+            let displayTime = p.time;
+            if (p.timestamp) {
+                const diffMins = Math.floor((Date.now() - new Date(p.timestamp).getTime()) / 60000);
+                if (diffMins < 1) displayTime = 'baru saja';
+                else if (diffMins < 60) displayTime = `${diffMins} menit lalu`;
+                else if (diffMins < 1440) displayTime = `${Math.floor(diffMins / 60)} jam lalu`;
+                else displayTime = `${Math.floor(diffMins / 1440)} hari lalu`;
+            }
+            
             setPopupHiding(false);
-            setPopup(p);
+            setPopup({ ...p, time: displayTime });
             popupIndexRef.current++;
+            
             setTimeout(() => {
                 setPopupHiding(true);
                 setTimeout(() => setPopup(null), 450);
@@ -257,7 +275,7 @@ export default function HomePage() {
         const t = setTimeout(show, 3000);
         const interval = setInterval(show, 12000);
         return () => { clearTimeout(t); clearInterval(interval); };
-    }, []);
+    }, [realPopups]);
 
     // Countdown timer — persistent across refreshes using localStorage
     useEffect(() => {
