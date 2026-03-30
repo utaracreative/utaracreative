@@ -795,7 +795,7 @@ export default function HomePage() {
                             ].map(item => <li key={item}>{item}</li>)}
                         </ul>
 
-                        <Link
+                        <Link prefetch={false}
                             href="/checkout"
                             className="btn-clay btn-primary btn-pulse"
                             style={{ display: 'flex', width: '100%', justifyContent: 'center', fontSize: '1.05rem', padding: '18px 24px' }}>
@@ -833,7 +833,7 @@ export default function HomePage() {
                 <div className="final-cta-particles"></div>
                 <h2>Satu Keputusan Kecil yang<br />Bisa Ubah Income-mu Selamanya</h2>
                 <p>Harga Rp 99.000 ini tidak akan bertahan lama. Setelah 50 seat habis, harga naik ke Rp 497.000. Ambil sekarang, mulai produksi konten AI-mu hari ini.</p>
-                <Link
+                <Link prefetch={false}
                     href="/checkout"
                     className="btn-clay btn-primary btn-pulse"
                     style={{ display: 'inline-flex', fontSize: '1.1rem', padding: '18px 44px' }}>
