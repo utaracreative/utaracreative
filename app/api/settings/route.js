@@ -10,8 +10,9 @@ const KEYS = [
     'tiktokPixelId', 'tiktokAccessToken', 'tiktokTestEventCode',
     'smtpHost', 'smtpPort', 'smtpUser', 'smtpPass', 'smtpFrom',
     'telegramBotToken', 'telegramChatId', 'emailTemplate', 'productLink',
-    'video1Url', 'video2Url', 'video3Url',
-    'hargaAsli', 'hargaPromo', 'seatTersisa', 'seatTotal', 'namaKelas', 'badgeText'
+    'video1Url', 'video2Url', 'video3Url', 'video1Thumb', 'video2Thumb', 'video3Thumb',
+    'hargaAsli', 'hargaPromo', 'seatTersisa', 'seatTotal', 'namaKelas', 'badgeText',
+    'waAdmin', 'autoRejectDays'
 ];
 
 

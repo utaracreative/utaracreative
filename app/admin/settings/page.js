@@ -360,8 +360,15 @@ export default function AdminSettingsPage() {
                             <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Gunakan format 628... tanpa spasi/plus (+) untuk link tombol homepage & konfirmasi.</p>
                         </div>
 
-                        <p style={{ fontWeight: 700, fontSize: '.82rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 12 }}>Notifikasi Telegram</p>
+                        <p style={{ fontWeight: 700, fontSize: '.82rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 12 }}>Auto-Reject</p>
 
+                        <div className="form-group" style={{ marginBottom: 24, paddingBottom: 20, borderBottom: '1px solid rgba(0,0,0,.06)' }}>
+                            <label className="form-label">Batas Waktu Tunggu Pembayaran (Hari)</label>
+                            <input className="form-input" type="number" min="1" placeholder="3 (Default)" value={settings.autoRejectDays || ''} onChange={e => set('autoRejectDays', e.target.value)} />
+                            <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Sistem otomatis membatalkan pesanan 'Pending' jika tidak ada konfirmasi pelunasan lewat dari batas jumlah hari ini. (Default: 3 Hari)</p>
+                        </div>
+
+                        <p style={{ fontWeight: 700, fontSize: '.82rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 12 }}>Notifikasi Telegram</p>
 
                         <div className="form-group" style={{ marginBottom: 20 }}>
                             <label className="form-label">Telegram Bot Token</label>

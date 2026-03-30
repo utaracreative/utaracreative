@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Order from '@/lib/models/Order';
+import Settings from '@/lib/models/Settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,12 +43,19 @@ export async function GET(request) {
             { $set: { paymentProofUrl: '' } }
         );
 
-        // 2. Auto-reject pending orders older than 3 days (optional safeguard)
-        const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+        // Fetch dynamic auto-reject days from Settings, fallback to 3
+        const autoRejectSetting = await Settings.findOne({ key: 'autoRejectDays' }).lean();
+        let autoRejectDays = 3;
+        if (autoRejectSetting && autoRejectSetting.value && !isNaN(parseInt(autoRejectSetting.value, 10))) {
+            autoRejectDays = parseInt(autoRejectSetting.value, 10);
+        }
+
+        // 2. Auto-reject pending orders older than dynamic days limit (e.g. 3 days)
+        const rejectThresholdDate = new Date(Date.now() - autoRejectDays * 24 * 60 * 60 * 1000);
         const stalePending = await Order.updateMany(
             {
                 status: 'pending',
-                createdAt: { $lt: threeDaysAgo },
+                createdAt: { $lt: rejectThresholdDate },
                 reminderSent: true // Only auto-reject if reminder was already sent
             },
             { $set: { status: 'rejected' } }
