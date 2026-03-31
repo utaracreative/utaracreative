@@ -95,6 +95,7 @@ export default function HomePage() {
     const [testiIndex, setTestiIndex] = useState(0);
     const popupIndexRef = useRef(0);
     const [realPopups, setRealPopups] = useState([]);
+    const [loadVidIframe, setLoadVidIframe] = useState({});
     const statsRef = useRef(null);
     const videoScrollRef = useRef(null);
     const [isVideoHovered, setIsVideoHovered] = useState(false);
@@ -482,8 +483,7 @@ export default function HomePage() {
                                                         <span style={{ color: 'rgba(255,255,255,.7)', fontSize: '.68rem' }}>👁 {v.views} views</span>
                                                     </div>
                                                 </a>
-                                            ) : (
-                                                // Default: embed iframe (same as before)
+                                            ) : loadVidIframe[i] ? (
                                                 <div style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
                                                     <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
                                                     <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
@@ -501,15 +501,51 @@ export default function HomePage() {
                                                         style={{ objectFit: 'cover' }}
                                                     />
                                                 </div>
+                                            ) : (
+                                                <div 
+                                                    onClick={(e) => { e.preventDefault(); setLoadVidIframe(prev => ({...prev, [i]: true})); }}
+                                                    style={{ width: '100%', height: '100%', position: 'relative', cursor: 'pointer', background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', textDecoration: 'none' }}
+                                                >
+                                                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', marginBottom: 10, boxShadow: '0 4px 16px rgba(0,0,0,.4)' }}>▶</div>
+                                                    <span style={{ fontWeight: 800, fontSize: '.78rem' }}>Tonton Reels</span>
+                                                </div>
                                             )
                                         ) : isYt ? (
-                                            <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-                                                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
-                                                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
-                                                <div style={{ position: 'absolute', top: 'calc(50% - 45px)', left: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
-                                                <div style={{ position: 'absolute', top: 'calc(50% - 45px)', right: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
-                                                <iframe loading="lazy" src={ytEmbedUrl} width="100%" height="100%" frameBorder="0" allowFullScreen style={{ objectFit: 'cover' }}></iframe>
-                                            </div>
+                                            loadVidIframe[i] ? (
+                                                <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+                                                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
+                                                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 'calc(50% - 45px)', zIndex: 10 }}></div>
+                                                    <div style={{ position: 'absolute', top: 'calc(50% - 45px)', left: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
+                                                    <div style={{ position: 'absolute', top: 'calc(50% - 45px)', right: 0, width: 'calc(50% - 45px)', height: 90, zIndex: 10 }}></div>
+                                                    <iframe loading="lazy" src={ytEmbedUrl} width="100%" height="100%" frameBorder="0" allowFullScreen style={{ objectFit: 'cover' }}></iframe>
+                                                </div>
+                                            ) : (
+                                                <div 
+                                                    onClick={(e) => { e.preventDefault(); setLoadVidIframe(prev => ({...prev, [i]: true})); }}
+                                                    style={{ width: '100%', height: '100%', position: 'relative', cursor: 'pointer', background: '#000', overflow: 'hidden' }}
+                                                >
+                                                    <img 
+                                                        src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`} 
+                                                        onError={(e) => { e.target.onerror = null; e.target.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`; }}
+                                                        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }} 
+                                                        loading="lazy" 
+                                                        decoding="async" 
+                                                        alt={v.label || "Video Preview"} 
+                                                    />
+                                                    <div style={{
+                                                        position: 'absolute', inset: 0,
+                                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                    }}>
+                                                        <div style={{
+                                                            width: 68, height: 48, borderRadius: 12,
+                                                            background: 'rgba(255, 0, 0, 0.9)',
+                                                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                            fontSize: '1.2rem', boxShadow: '0 4px 16px rgba(0,0,0,.5)',
+                                                            color: '#fff'
+                                                        }}>▶</div>
+                                                    </div>
+                                                </div>
+                                            )
                                         ) : (
                                             <video src={actualSrc} controls playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                         )
