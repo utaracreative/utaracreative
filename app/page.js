@@ -84,17 +84,12 @@ function useCountUp(target, duration = 1800, started = false) {
 
 export default function HomePage() {
     const [openFaq, setOpenFaq] = useState(null);
-    const [popup, setPopup] = useState(null);
-    const [popupHiding, setPopupHiding] = useState(false);
-    const [countdown, setCountdown] = useState({ h: 23, m: 47, s: 12 });
-
     const [statsVisible, setStatsVisible] = useState(false);
     const [customVideos, setCustomVideos] = useState(['', '', '']);
     const [customThumbs, setCustomThumbs] = useState(['', '', '']);
     const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 23, seatTotal: 50, namaKelas: 'Kelas AI Konten Viral + FB PRO', badgeText: '🔥 Harga Perdana , Hemat 80%', waAdmin: '6281234567890' });
     const [testiIndex, setTestiIndex] = useState(0);
-    const popupIndexRef = useRef(0);
-    const [realPopups, setRealPopups] = useState([]);
+    const [initialPopups, setInitialPopups] = useState([]);
     const [loadVidIframe, setLoadVidIframe] = useState({});
     const statsRef = useRef(null);
     const videoScrollRef = useRef(null);
@@ -159,7 +154,7 @@ export default function HomePage() {
                     waAdmin: s.waAdmin || prev.waAdmin,
                 }));
                 if (d.recentOrders && d.recentOrders.length > 0) {
-                    setRealPopups(d.recentOrders);
+                    setInitialPopups(d.recentOrders);
                 }
             }).catch(() => { });
     }, []);
@@ -247,60 +242,7 @@ export default function HomePage() {
         return () => cancelAnimationFrame(frameId);
     }, [isMemberHovered]);
 
-    // Sale popup
-    useEffect(() => {
-        const activePopups = realPopups.length > 0 ? realPopups : SALE_POPUPS;
-        
-        const show = () => {
-            const p = activePopups[popupIndexRef.current % activePopups.length];
-            
-            // Format time if dynamic timestamp is provided
-            let displayTime = p.time;
-            if (p.timestamp) {
-                const diffMins = Math.floor((Date.now() - new Date(p.timestamp).getTime()) / 60000);
-                if (diffMins < 1) displayTime = 'baru saja';
-                else if (diffMins < 60) displayTime = `${diffMins} menit lalu`;
-                else if (diffMins < 1440) displayTime = `${Math.floor(diffMins / 60)} jam lalu`;
-                else displayTime = `${Math.floor(diffMins / 1440)} hari lalu`;
-            }
-            
-            setPopupHiding(false);
-            setPopup({ ...p, time: displayTime });
-            popupIndexRef.current++;
-            
-            setTimeout(() => {
-                setPopupHiding(true);
-                setTimeout(() => setPopup(null), 450);
-            }, 4500);
-        };
-        const t = setTimeout(show, 3000);
-        const interval = setInterval(show, 12000);
-        return () => { clearTimeout(t); clearInterval(interval); };
-    }, [realPopups]);
 
-    // Countdown timer — persistent across refreshes using localStorage
-    useEffect(() => {
-        const KEY = 'uc_deadline';
-        const DURATION = 48 * 60 * 60 * 1000; // 48 hours in ms
-
-        let deadline = parseInt(localStorage.getItem(KEY) || '0', 10);
-        if (!deadline || deadline < Date.now()) {
-            deadline = Date.now() + DURATION;
-            localStorage.setItem(KEY, String(deadline));
-        }
-
-        const tick = () => {
-            const diff = Math.max(0, deadline - Date.now());
-            const h = Math.floor(diff / 3600000);
-            const m = Math.floor((diff % 3600000) / 60000);
-            const s = Math.floor((diff % 60000) / 1000);
-            setCountdown({ h, m, s });
-        };
-
-        tick();
-        const interval = setInterval(tick, 1000);
-        return () => clearInterval(interval);
-    }, []);
 
     // Testimonial auto-scroll
     useEffect(() => {
@@ -791,18 +733,8 @@ export default function HomePage() {
                 <h2 className="section-title">Harga Segelas Kopi→ Penghasilan<br />Dollar Seumur Hidup</h2>
                 <p className="section-sub" style={{ margin: '0 auto 32px' }}>Harga perdana {fmtRp(pricing.hargaPromo)} , naik ke {fmtRp(pricing.hargaAsli)} setelah {pricing.seatTotal} pendaftar pertama habis.</p>
 
-                {/* Countdown */}
-                <div className="countdown-wrap" style={{ marginBottom: 28 }}>
-                    <div className="countdown-label">Harga early bird berakhir dalam:</div>
-                    <div className="countdown-timer">
-                        {[['Jam', countdown.h], ['Menit', countdown.m], ['Detik', countdown.s]].map(([u, n]) => (
-                            <div key={u} className="countdown-block">
-                                <div className="num">{fmt(n)}</div>
-                                <div className="unit">{u}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                {/* Countdown — isolated component, no re-render to parent */}
+                <CountdownTimer />
 
                 <div className="pricing-wrap">
                     <div className="pricing-card">
@@ -924,16 +856,8 @@ export default function HomePage() {
 
 
 
-            {/* SALE POPUP */}
-            {popup && (
-                <div className={`sale-popup${popupHiding ? ' hiding' : ''}`}>
-                    <div className="sale-popup-icon">🎉</div>
-                    <div className="sale-popup-text">
-                        <strong>{popup.name} dari {popup.city}</strong>
-                        <small>baru saja daftar · {popup.time}</small>
-                    </div>
-                </div>
-            )}
+            {/* SALE POPUP — isolated component */}
+            <SalePopupManager initialPopups={initialPopups} />
         </>
     );
 }
@@ -948,6 +872,92 @@ function StatCard({ num, suffix = '', prefix = '', label, isFloat, started }) {
         <div className="stat-card">
             <div className="stat-num">{started ? display : `${prefix}0${suffix}`}</div>
             <div className="stat-label">{label}</div>
+        </div>
+    );
+}
+
+// ─── Isolated: hanya komponen ini yg re-render setiap detik ─────────────────
+function CountdownTimer() {
+    const [countdown, setCountdown] = useState({ h: 0, m: 0, s: 0 });
+    const fmt = n => String(n).padStart(2, '0');
+
+    useEffect(() => {
+        const KEY = 'uc_deadline';
+        const DURATION = 48 * 60 * 60 * 1000;
+        let deadline = parseInt(localStorage.getItem(KEY) || '0', 10);
+        if (!deadline || deadline < Date.now()) {
+            deadline = Date.now() + DURATION;
+            localStorage.setItem(KEY, String(deadline));
+        }
+        const tick = () => {
+            const diff = Math.max(0, deadline - Date.now());
+            setCountdown({
+                h: Math.floor(diff / 3600000),
+                m: Math.floor((diff % 3600000) / 60000),
+                s: Math.floor((diff % 60000) / 1000),
+            });
+        };
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+    }, []);
+
+    return (
+        <div className="countdown-wrap" style={{ marginBottom: 28 }}>
+            <div className="countdown-label">Harga early bird berakhir dalam:</div>
+            <div className="countdown-timer">
+                {[['Jam', countdown.h], ['Menit', countdown.m], ['Detik', countdown.s]].map(([u, n]) => (
+                    <div key={u} className="countdown-block">
+                        <div className="num">{fmt(n)}</div>
+                        <div className="unit">{u}</div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// ─── Isolated: hanya komponen ini yg re-render saat popup muncul/hilang ─────
+function SalePopupManager({ initialPopups }) {
+    const [popup, setPopup] = useState(null);
+    const [popupHiding, setPopupHiding] = useState(false);
+    const indexRef = useRef(0);
+
+    useEffect(() => {
+        const activePopups = initialPopups.length > 0 ? initialPopups : SALE_POPUPS;
+
+        const show = () => {
+            const p = activePopups[indexRef.current % activePopups.length];
+            let displayTime = p.time;
+            if (p.timestamp) {
+                const diffMins = Math.floor((Date.now() - new Date(p.timestamp).getTime()) / 60000);
+                if (diffMins < 1) displayTime = 'baru saja';
+                else if (diffMins < 60) displayTime = `${diffMins} menit lalu`;
+                else if (diffMins < 1440) displayTime = `${Math.floor(diffMins / 60)} jam lalu`;
+                else displayTime = `${Math.floor(diffMins / 1440)} hari lalu`;
+            }
+            setPopupHiding(false);
+            setPopup({ ...p, time: displayTime });
+            indexRef.current++;
+            setTimeout(() => {
+                setPopupHiding(true);
+                setTimeout(() => setPopup(null), 450);
+            }, 4500);
+        };
+
+        const t = setTimeout(show, 3000);
+        const interval = setInterval(show, 12000);
+        return () => { clearTimeout(t); clearInterval(interval); };
+    }, [initialPopups]);
+
+    if (!popup) return null;
+    return (
+        <div className={`sale-popup${popupHiding ? ' hiding' : ''}`}>
+            <div className="sale-popup-icon">🎉</div>
+            <div className="sale-popup-text">
+                <strong>{popup.name} dari {popup.city}</strong>
+                <small>baru saja daftar · {popup.time}</small>
+            </div>
         </div>
     );
 }
