@@ -2,6 +2,8 @@ import { Plus_Jakarta_Sans, Nunito } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import dbConnect from '@/lib/db';
+import Settings from '@/lib/models/Settings';
 
 const jakarta = Plus_Jakarta_Sans({
     subsets: ['latin'],
@@ -42,14 +44,28 @@ export const metadata = {
     },
 };
 
-export default function RootLayout({ children }) {
+// Fetch pixelId server-side so MetaPixel gets it without any client fetch
+async function getPixelId() {
+    try {
+        await dbConnect();
+        const setting = await Settings.findOne({ key: 'pixelId' }).lean();
+        return setting?.value || '';
+    } catch {
+        return '';
+    }
+}
+
+export default async function RootLayout({ children }) {
+    const pixelId = await getPixelId();
+
     return (
         <html lang="id" className={`${jakarta.variable} ${nunito.variable}`}>
             <body>
-                <MetaPixel />
+                <MetaPixel pixelId={pixelId} />
                 {children}
                 <SpeedInsights />
             </body>
         </html>
     );
 }
+

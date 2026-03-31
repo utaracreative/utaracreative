@@ -3521,3 +3521,39 @@ footer {
     text-align: center;
   }
 }
+
+/* ============================================
+   MOBILE PERFORMANCE: Disable heavy GPU paints
+   ============================================ */
+@media (max-width: 768px) {
+  /* Remove blur(60px) blobs — most expensive GPU paint on mobile */
+  .wool-blob {
+    display: none;
+  }
+
+  /* Remove SVG fractalNoise texture — saves CPU parse + paint each frame */
+  body::before {
+    display: none;
+  }
+
+  /* Reduce backdrop-filter cost on nav — use solid bg instead */
+  nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(253, 246, 238, 0.97);
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY: Respect user's motion prefs
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

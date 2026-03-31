@@ -1,27 +1,14 @@
 'use client';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect } from 'react';
 import Script from 'next/script';
 
-function MetaPixelContent() {
+function MetaPixelContent({ pixelId }) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [pixelId, setPixelId] = useState('');
 
     // Don't load pixel on admin pages at all
     const isAdmin = pathname.startsWith('/admin');
-
-    useEffect(() => {
-        if (isAdmin) return;
-        fetch('/api/public-settings')
-            .then(res => res.json())
-            .then(data => {
-                if (data.settings?.pixelId) {
-                    setPixelId(data.settings.pixelId);
-                }
-            })
-            .catch(() => { });
-    }, [isAdmin]);
 
     useEffect(() => {
         if (isAdmin || !pixelId) return;
@@ -38,7 +25,7 @@ function MetaPixelContent() {
 
     }, [pathname, searchParams, pixelId, isAdmin]);
 
-    // Don't render the script on admin pages
+    // Don't render the script on admin pages or when no pixelId
     if (isAdmin || !pixelId) return null;
 
     return (
@@ -58,10 +45,10 @@ function MetaPixelContent() {
     );
 }
 
-export default function MetaPixel() {
+export default function MetaPixel({ pixelId }) {
     return (
         <Suspense fallback={null}>
-            <MetaPixelContent />
+            <MetaPixelContent pixelId={pixelId} />
         </Suspense>
     );
 }
