@@ -435,9 +435,9 @@ export default function HomePage() {
                             // Parse YouTube links
                             let isYt = actualSrc && (actualSrc.includes('youtube.com') || actualSrc.includes('youtu.be'));
                             let ytEmbedUrl = actualSrc;
+                            let videoId = null;
                             if (isYt) {
                                 try {
-                                    let videoId = null;
                                     if (actualSrc.includes('youtu.be/')) {
                                         videoId = actualSrc.split('youtu.be/')[1]?.split('?')[0];
                                     } else if (actualSrc.includes('watch?v=')) {
