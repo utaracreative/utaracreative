@@ -3539,6 +3539,11 @@ footer {
    MOBILE PERFORMANCE: Disable heavy GPU paints
    ============================================ */
 @media (max-width: 768px) {
+  /* Fix LCP Lighthouse penalty: Disable CSS animations on Hero Critical texts so LCP is measured immediately upon paint */
+  .clay-headline, .hero-sub, .hero-badge, .hero-btns {
+    animation: none !important;
+  }
+
   /* Remove blur(60px) blobs — most expensive GPU paint on mobile */
   .wool-blob {
     display: none;

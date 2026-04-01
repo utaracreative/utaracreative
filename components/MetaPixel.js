@@ -13,23 +13,20 @@ function MetaPixelContent({ pixelId }) {
     useEffect(() => {
         if (isAdmin || !pixelId) return;
 
-        setTimeout(() => {
-            if (typeof window.fbq === 'function') {
-                window.fbq('track', 'PageView');
+        if (typeof window.fbq === 'function') {
+            window.fbq('track', 'PageView');
 
-                if (pathname === '/checkout') {
-                    window.fbq('track', 'AddToCart');
-                }
+            if (pathname === '/checkout') {
+                window.fbq('track', 'AddToCart');
             }
-        }, 500);
-
+        }
     }, [pathname, searchParams, pixelId, isAdmin]);
 
     // Don't render the script on admin pages or when no pixelId
     if (isAdmin || !pixelId) return null;
 
     return (
-        <Script id="meta-pixel" strategy="lazyOnload">
+        <Script id="meta-pixel" strategy="afterInteractive">
             {`
                 !function(f,b,e,v,n,t,s)
                 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
