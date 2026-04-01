@@ -1,7 +1,7 @@
 import { Plus_Jakarta_Sans, Nunito } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+
 import dbConnect from '@/lib/db';
 import Settings from '@/lib/models/Settings';
 
@@ -63,7 +63,7 @@ export default async function RootLayout({ children }) {
             <body>
                 <MetaPixel pixelId={pixelId} />
                 {children}
-                <SpeedInsights />
+
             </body>
         </html>
     );
