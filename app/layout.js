@@ -44,6 +44,13 @@ export const metadata = {
     },
 };
 
+// Resource hints for external CDNs
+export const viewport = {
+    width: 'device-width',
+    initialScale: 1,
+};
+
+
 // Fetch pixelId server-side so MetaPixel gets it without any client fetch
 async function getPixelId() {
     try {

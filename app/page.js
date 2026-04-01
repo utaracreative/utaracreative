@@ -180,66 +180,83 @@ export default function HomePage() {
         return () => obs.disconnect();
     }, []);
 
-    // Video auto-scroll
+    // Video auto-scroll — defer until page is idle to avoid TBT
     useEffect(() => {
-        const el = videoScrollRef.current;
-        if (!el || window.innerWidth > 768) return;
-
         let frameId;
-        let exactScroll = el.scrollLeft;
+        let cleanup = false;
 
-        const scroll = () => {
-            if (!isVideoHovered) {
-                // If user swiped manually, sync our exact tracker
-                if (Math.abs(exactScroll - el.scrollLeft) > 2) {
+        const startScroll = () => {
+            const el = videoScrollRef.current;
+            if (!el || window.innerWidth > 768 || cleanup) return;
+
+            let exactScroll = el.scrollLeft;
+            const scroll = () => {
+                if (cleanup) return;
+                if (!isVideoHovered) {
+                    if (Math.abs(exactScroll - el.scrollLeft) > 2) exactScroll = el.scrollLeft;
+                    exactScroll += 0.5;
+                    el.scrollLeft = Math.floor(exactScroll);
+                    if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) {
+                        exactScroll = 0;
+                        el.scrollLeft = 0;
+                    }
+                } else {
                     exactScroll = el.scrollLeft;
                 }
-
-                exactScroll += 0.5; // Increment by sub-pixel
-                el.scrollLeft = Math.floor(exactScroll);
-
-                if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) {
-                    exactScroll = 0;
-                    el.scrollLeft = 0; // Reset to start
-                }
-            } else {
-                // Keep synced while paused (in case user is swiping)
-                exactScroll = el.scrollLeft;
-            }
+                frameId = requestAnimationFrame(scroll);
+            };
             frameId = requestAnimationFrame(scroll);
         };
-        frameId = requestAnimationFrame(scroll);
-        return () => cancelAnimationFrame(frameId);
+
+        // Delay start until after page is interactive
+        const idle = typeof requestIdleCallback !== 'undefined'
+            ? requestIdleCallback(startScroll, { timeout: 2000 })
+            : setTimeout(startScroll, 1500);
+
+        return () => {
+            cleanup = true;
+            cancelAnimationFrame(frameId);
+            typeof requestIdleCallback !== 'undefined' ? cancelIdleCallback(idle) : clearTimeout(idle);
+        };
     }, [isVideoHovered]);
 
-    // Member Results auto-scroll
+    // Member Results auto-scroll — defer until page is idle
     useEffect(() => {
-        const el = memberScrollRef.current;
-        if (!el || window.innerWidth > 768) return;
-
         let frameId;
-        let exactScroll = el.scrollLeft;
+        let cleanup = false;
 
-        const scroll = () => {
-            if (!isMemberHovered) {
-                if (Math.abs(exactScroll - el.scrollLeft) > 2) {
+        const startScroll = () => {
+            const el = memberScrollRef.current;
+            if (!el || window.innerWidth > 768 || cleanup) return;
+
+            let exactScroll = el.scrollLeft;
+            const scroll = () => {
+                if (cleanup) return;
+                if (!isMemberHovered) {
+                    if (Math.abs(exactScroll - el.scrollLeft) > 2) exactScroll = el.scrollLeft;
+                    exactScroll += 0.5;
+                    el.scrollLeft = Math.floor(exactScroll);
+                    if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) {
+                        exactScroll = 0;
+                        el.scrollLeft = 0;
+                    }
+                } else {
                     exactScroll = el.scrollLeft;
                 }
-
-                exactScroll += 0.5;
-                el.scrollLeft = Math.floor(exactScroll);
-
-                if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) {
-                    exactScroll = 0;
-                    el.scrollLeft = 0; // Reset to start
-                }
-            } else {
-                exactScroll = el.scrollLeft;
-            }
+                frameId = requestAnimationFrame(scroll);
+            };
             frameId = requestAnimationFrame(scroll);
         };
-        frameId = requestAnimationFrame(scroll);
-        return () => cancelAnimationFrame(frameId);
+
+        const idle = typeof requestIdleCallback !== 'undefined'
+            ? requestIdleCallback(startScroll, { timeout: 2500 })
+            : setTimeout(startScroll, 2000);
+
+        return () => {
+            cleanup = true;
+            cancelAnimationFrame(frameId);
+            typeof requestIdleCallback !== 'undefined' ? cancelIdleCallback(idle) : clearTimeout(idle);
+        };
     }, [isMemberHovered]);
 
 
