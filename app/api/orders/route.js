@@ -59,7 +59,7 @@ export async function POST(request) {
 
         // Batch load all needed settings in ONE query
         const settingsArr = await Settings.find({
-            key: { $in: ['hargaPromo', 'seatTersisa', 'telegramBotToken', 'telegramChatId'] }
+            key: { $in: ['hargaPromo', 'seatTersisa', 'telegramBotToken', 'telegramChatId', 'telegramBotToken2', 'telegramChatId2'] }
         }).lean();
         const settingsMap = {};
         settingsArr.forEach(s => { settingsMap[s.key] = s.value; });
@@ -112,46 +112,47 @@ export async function POST(request) {
         try {
             const botToken = settingsMap['telegramBotToken'];
             const chatId = settingsMap['telegramChatId'];
+            const botToken2 = settingsMap['telegramBotToken2'];
+            const chatId2 = settingsMap['telegramChatId2'];
 
-            if (botToken && chatId) {
-                const now = new Date().toLocaleString('id-ID', {
-                    timeZone: 'Asia/Makassar',
-                    day: '2-digit', month: 'short', year: 'numeric',
-                    hour: '2-digit', minute: '2-digit'
-                });
+            const now = new Date().toLocaleString('id-ID', {
+                timeZone: 'Asia/Makassar',
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
 
-                const text = [
-                    `🔔 *ORDER BARU MASUK!*`,
-                    `━━━━━━━━━━━━━━━━━━━━`,
-                    ``,
-                    `👤 *Nama:* ${order.name}`,
-                    `📧 *Email:* ${order.email}`,
-                    `📱 *WhatsApp:* ${order.phone}`,
-                    ``,
-                    `🏦 *Bank Tujuan:* ${order.bankName}`,
-                    `💳 *No. Rek:* \`${order.bankNumber}\``,
-                    `🏷️ *a.n:* ${order.bankHolder}`,
-                    ``,
-                    `💰 *Total Tagihan:*`,
-                    `┗ \`Rp ${order.totalAmount.toLocaleString('id-ID')}\` _(kode unik: +${order.uniqueCode})_`,
-                    ``,
-                    `━━━━━━━━━━━━━━━━━━━━`,
-                    `🆔 \`${order._id}\``,
-                    `🕐 ${now} WITA`,
-                    ``,
-                    `⏳ _Menunggu konfirmasi pembayaran..._`,
-                ].join('\n');
+            const text = [
+                `🔔 *ORDER BARU MASUK!*`,
+                `━━━━━━━━━━━━━━━━━━━━`,
+                ``,
+                `👤 *Nama:* ${order.name}`,
+                `📧 *Email:* ${order.email}`,
+                `📱 *WhatsApp:* ${order.phone}`,
+                ``,
+                `🏦 *Bank Tujuan:* ${order.bankName}`,
+                `💳 *No. Rek:* \`${order.bankNumber}\``,
+                `🏷️ *a.n:* ${order.bankHolder}`,
+                ``,
+                `💰 *Total Tagihan:*`,
+                `┗ \`Rp ${order.totalAmount.toLocaleString('id-ID')}\` _(kode unik: +${order.uniqueCode})_`,
+                ``,
+                `━━━━━━━━━━━━━━━━━━━━`,
+                `🆔 \`${order._id}\``,
+                `🕐 ${now} WITA`,
+                ``,
+                `⏳ _Menunggu konfirmasi pembayaran..._`,
+            ].join('\n');
 
-                await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: chatId,
-                        text,
-                        parse_mode: 'Markdown'
-                    }),
-                });
-            }
+            const sendTelegramMsg = (token, id) => fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: id, text, parse_mode: 'Markdown' }),
+            });
+
+            const telegramJobs = [];
+            if (botToken && chatId) telegramJobs.push(sendTelegramMsg(botToken, chatId));
+            if (botToken2 && chatId2) telegramJobs.push(sendTelegramMsg(botToken2, chatId2));
+            await Promise.allSettled(telegramJobs);
         } catch (err) {
             console.error('[Telegram Logic Error]', err);
         }

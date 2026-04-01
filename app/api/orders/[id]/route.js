@@ -52,14 +52,16 @@ export async function PATCH(request, { params }) {
                 const Settings = (await import('@/lib/models/Settings')).default;
                 // ONE batch query for both Telegram settings
                 const settingsArr = await Settings.find({
-                    key: { $in: ['telegramBotToken', 'telegramChatId'] }
+                    key: { $in: ['telegramBotToken', 'telegramChatId', 'telegramBotToken2', 'telegramChatId2'] }
                 }).lean();
                 const sm = {};
                 settingsArr.forEach(s => { sm[s.key] = s.value; });
                 const botToken = sm['telegramBotToken'];
                 const chatId = sm['telegramChatId'];
+                const botToken2 = sm['telegramBotToken2'];
+                const chatId2 = sm['telegramChatId2'];
 
-                if (botToken && chatId) {
+                if (botToken && chatId || botToken2 && chatId2) {
                     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
                     const dashboardLink = `${baseUrl}/admin/orders`;
 
@@ -87,15 +89,16 @@ export async function PATCH(request, { params }) {
                         `👉 ${dashboardLink}`,
                     ].join('\n');
 
-                    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    const sendTelegramMsg = (token, id) => fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            chat_id: chatId,
-                            text,
-                            parse_mode: 'Markdown'
-                        }),
+                        body: JSON.stringify({ chat_id: id, text, parse_mode: 'Markdown' }),
                     });
+
+                    const jobs = [];
+                    if (botToken && chatId) jobs.push(sendTelegramMsg(botToken, chatId));
+                    if (botToken2 && chatId2) jobs.push(sendTelegramMsg(botToken2, chatId2));
+                    await Promise.allSettled(jobs);
                 }
             } catch (err) {
                 console.error('[Telegram Logic Error PATCH]', err);

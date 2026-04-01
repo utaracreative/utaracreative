@@ -16,6 +16,7 @@ export default function AdminSettingsPage() {
     const [dbError, setDbError] = useState(false);
 
     const [testingTelegram, setTestingTelegram] = useState(false);
+    const [testingTelegram2, setTestingTelegram2] = useState(false);
     const [testingEmail, setTestingEmail] = useState(false);
 
     const showToast = (msg, type = 'ok') => { setToast(msg); setToastType(type); setTimeout(() => setToast(''), 3500); };
@@ -81,6 +82,33 @@ export default function AdminSettingsPage() {
             showToast('⚠️ Error saat mengirim test', 'err');
         }
         setTestingTelegram(false);
+    };
+
+    const handleTestTelegram2 = async () => {
+        if (!settings.telegramBotToken2 || !settings.telegramChatId2) {
+            showToast('⚠️ Isi Bot Token 2 dan Chat ID 2 dulu', 'err');
+            return;
+        }
+        setTestingTelegram2(true);
+        try {
+            const res = await fetch('/api/settings/test-telegram', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    telegramBotToken: settings.telegramBotToken2,
+                    telegramChatId: settings.telegramChatId2
+                }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('✅ Test Notif Bot 2 Terkirim ke Telegram!');
+            } else {
+                showToast(`⚠️ Gagal: ${data.error}`, 'err');
+            }
+        } catch {
+            showToast('⚠️ Error saat mengirim test', 'err');
+        }
+        setTestingTelegram2(false);
     };
 
     const handleTestEmail = async () => {
@@ -384,7 +412,7 @@ export default function AdminSettingsPage() {
 
                         <div style={{ marginTop: 16 }}>
                             <button onClick={handleTestTelegram} disabled={testingTelegram} className="btn-clay btn-secondary" style={{ padding: '8px 16px', fontSize: '.85rem' }}>
-                                {testingTelegram ? '⏳ Mengirim...' : '🚀 Test Kirim Notif'}
+                                {testingTelegram ? '⏳ Mengirim...' : '🚀 Test Kirim Notif - Bot 1'}
                             </button>
                         </div>
 
@@ -393,6 +421,34 @@ export default function AdminSettingsPage() {
                             1. Buat bot di @BotFather dan copy tokennya.<br />
                             2. <strong>PENTING:</strong> Chat bot kamu dan klik /start (agar bot bisa mengirim pesan ke kamu).<br />
                             3. Cari tahu Chat ID kamu via @userinfobot dan masukkan di atas.
+                        </div>
+
+                        {/* === BOT TELEGRAM KEDUA === */}
+                        <div style={{ marginTop: 28, paddingTop: 24, borderTop: '2px dashed rgba(0,0,0,.08)' }}>
+                            <p style={{ fontWeight: 700, fontSize: '.82rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 12 }}>Notifikasi Telegram — Bot Kedua (Opsional)</p>
+                            <p style={{ color: 'var(--muted)', fontSize: '.83rem', marginBottom: 16 }}>Tambahkan bot kedua untuk mengirim notifikasi ke akun atau grup Telegram lain secara bersamaan.</p>
+
+                            <div className="form-group" style={{ marginBottom: 20 }}>
+                                <label className="form-label">Telegram Bot Token (Bot 2)</label>
+                                <input className="form-input" type="password" placeholder="contoh: 9876543210:BBHxxxx..." value={settings.telegramBotToken2 || ''} onChange={e => set('telegramBotToken2', e.target.value)} />
+                                <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Buat bot baru di <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" style={{ color: '#3a3abf', fontWeight: 600 }}>@BotFather</a></p>
+                            </div>
+
+                            <div className="form-group">
+                                <label className="form-label">Telegram Chat ID (Owner/Grup — Bot 2)</label>
+                                <input className="form-input" placeholder="contoh: 111222333 atau -100987654321" value={settings.telegramChatId2 || ''} onChange={e => set('telegramChatId2', e.target.value)} />
+                                <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Dapatkan dari <a href="https://t.me/userinfobot" target="_blank" rel="noreferrer" style={{ color: '#3a3abf', fontWeight: 600 }}>@userinfobot</a></p>
+                            </div>
+
+                            <div style={{ marginTop: 16 }}>
+                                <button onClick={handleTestTelegram2} disabled={testingTelegram2} className="btn-clay btn-secondary" style={{ padding: '8px 16px', fontSize: '.85rem' }}>
+                                    {testingTelegram2 ? '⏳ Mengirim...' : '🚀 Test Kirim Notif - Bot 2'}
+                                </button>
+                            </div>
+
+                            <div style={{ background: '#f5f0ff', borderRadius: 12, padding: '14px 16px', marginTop: 14, fontSize: '.82rem', color: '#5a3abf', lineHeight: 1.6 }}>
+                                💡 Bot kedua akan menerima notifikasi yang <strong>sama persis</strong> dengan bot pertama — order baru, upload bukti, dan approval.
+                            </div>
                         </div>
                     </div>
                 )}
