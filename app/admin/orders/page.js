@@ -20,6 +20,19 @@ export default function AdminOrdersPage() {
     const debounceRef = useRef(null);
     const [confirmApprove, setConfirmApprove] = useState(null); // order object to approve
     const [approveLoading, setApproveLoading] = useState(false);
+    const [fuIds, setFuIds] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('fu_order_ids') || '[]'); }
+        catch { return []; }
+    });
+
+    const markFU = (id) => {
+        setFuIds(prev => {
+            if (prev.includes(id)) return prev;
+            const next = [...prev, id];
+            try { localStorage.setItem('fu_order_ids', JSON.stringify(next)); } catch {}
+            return next;
+        });
+    };
 
     const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
 
@@ -154,6 +167,7 @@ export default function AdminOrdersPage() {
             msg = `Halo kak ${order.name}, mengenai pesanan kakak...`;
         }
         window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        markFU(order._id);
     };
 
     const toggleSelect = (id) => setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -289,7 +303,17 @@ export default function AdminOrdersPage() {
                                     <td>
                                         <div style={{ display: 'flex', gap: 4 }}>
                                             <button className="action-btn action-info" onClick={() => { setModal(o); setResendEmail(o.email); }} title="Detail">👁</button>
-                                            <button className="action-btn" onClick={() => handleWA(o)} style={{ background: '#e8f5e9', color: '#2e7d32', border: '1px solid rgba(46,125,50,.2)' }} title="Follow Up WA">💬</button>
+                                            <button
+                                                className="action-btn"
+                                                onClick={() => handleWA(o)}
+                                                title={fuIds.includes(o._id) ? 'Sudah di-FU ✓' : 'Follow Up WA'}
+                                                style={fuIds.includes(o._id)
+                                                    ? { background: '#e0e0e0', color: '#888', border: '1px solid rgba(0,0,0,.12)', position: 'relative' }
+                                                    : { background: '#e8f5e9', color: '#2e7d32', border: '1px solid rgba(46,125,50,.2)' }
+                                                }
+                                            >
+                                                {fuIds.includes(o._id) ? '✓' : '💬'}
+                                            </button>
                                             {o.status === 'pending' && (
                                                 <>
                                                     <button className="action-btn action-approve" onClick={() => handleApprove(o)} title="Approve order">✅</button>
