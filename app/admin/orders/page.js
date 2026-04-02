@@ -22,8 +22,41 @@ export default function AdminOrdersPage() {
     const [approveLoading, setApproveLoading] = useState(false);
     const [editPhone, setEditPhone] = useState(false);
     const [editPhoneVal, setEditPhoneVal] = useState('');
+    const [adminUploading, setAdminUploading] = useState(false);
 
     const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
+
+    const handleAdminUploadProof = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !modal) return;
+        setAdminUploading(true);
+        try {
+            // Upload file
+            const fd = new FormData();
+            fd.append('file', file);
+            const uploadRes = await fetch('/api/upload', { method: 'POST', body: fd });
+            const uploadData = await uploadRes.json();
+            if (!uploadRes.ok) throw new Error(uploadData.error || 'Gagal upload');
+
+            // Update order
+            const patchRes = await fetch(`/api/orders/${modal._id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ paymentProofUrl: uploadData.url }),
+            });
+            if (patchRes.ok) {
+                showToast('✅ Bukti transfer berhasil diupload!');
+                setModal(prev => ({ ...prev, paymentProofUrl: uploadData.url }));
+                fetchOrders();
+            } else {
+                showToast('⚠️ Gagal menyimpan bukti.');
+            }
+        } catch (err) {
+            showToast('⚠️ ' + (err.message || 'Gagal upload, coba lagi.'));
+        }
+        setAdminUploading(false);
+        e.target.value = ''; // reset input
+    };
 
     const savePhone = async () => {
         if (!editPhoneVal.trim()) return;
@@ -475,12 +508,39 @@ export default function AdminOrdersPage() {
                                 </div>
                             ))}
                         </div>
-                        {modal.paymentProofUrl && (
-                            <div style={{ marginTop: 16 }}>
-                                <p style={{ fontWeight: 700, fontSize: '.88rem', marginBottom: 8, color: 'var(--text)' }}>📎 Bukti Transfer</p>
-                                <img src={modal.paymentProofUrl} alt="Bukti Transfer" style={{ width: '100%', borderRadius: 12, border: '1px solid rgba(0,0,0,.08)', objectFit: 'contain', maxHeight: 400, background: '#f8f8f8' }} />
+                        {/* Bukti Transfer + Upload by Admin */}
+                        <div style={{ marginTop: 16 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                                <p style={{ fontWeight: 700, fontSize: '.88rem', color: 'var(--text)', margin: 0 }}>📎 Bukti Transfer</p>
+                                <label style={{
+                                    display: 'inline-flex', alignItems: 'center', gap: 4,
+                                    padding: '5px 12px', background: adminUploading ? '#ccc' : 'var(--clay-orange)',
+                                    color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: '.75rem',
+                                    cursor: adminUploading ? 'not-allowed' : 'pointer',
+                                    boxShadow: adminUploading ? 'none' : '0 3px 0 #b06000',
+                                }}>
+                                    {adminUploading ? '⏳ Uploading...' : (modal.paymentProofUrl ? '🔄 Ganti' : '⬆️ Upload Bukti')}
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        style={{ display: 'none' }}
+                                        disabled={adminUploading}
+                                        onChange={handleAdminUploadProof}
+                                    />
+                                </label>
                             </div>
-                        )}
+                            {modal.paymentProofUrl ? (
+                                <img
+                                    src={modal.paymentProofUrl}
+                                    alt="Bukti Transfer"
+                                    style={{ width: '100%', borderRadius: 12, border: '1px solid rgba(0,0,0,.08)', objectFit: 'contain', maxHeight: 400, background: '#f8f8f8' }}
+                                />
+                            ) : (
+                                <div style={{ padding: '24px', background: '#f9f9f9', borderRadius: 12, border: '2px dashed rgba(0,0,0,.1)', textAlign: 'center', color: 'var(--muted)', fontSize: '.85rem' }}>
+                                    Belum ada bukti transfer
+                                </div>
+                            )}
+                        </div>
 
                         {/* WhatsApp Follow Up Button */}
                         <div style={{ marginTop: 20 }}>
