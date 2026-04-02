@@ -18,8 +18,10 @@ export default function AdminOrdersPage() {
     const [search, setSearch] = useState('');
     const [searchInput, setSearchInput] = useState('');
     const debounceRef = useRef(null);
-    const [confirmApprove, setConfirmApprove] = useState(null); // order object to approve
+    const [confirmApprove, setConfirmApprove] = useState(null);
     const [approveLoading, setApproveLoading] = useState(false);
+    const [editPhone, setEditPhone] = useState(false);
+    const [editPhoneVal, setEditPhoneVal] = useState('');
     const [fuIds, setFuIds] = useState(() => {
         try { return JSON.parse(localStorage.getItem('fu_order_ids') || '[]'); }
         catch { return []; }
@@ -36,6 +38,27 @@ export default function AdminOrdersPage() {
     };
 
     const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
+
+    const savePhone = async () => {
+        if (!editPhoneVal.trim()) return;
+        try {
+            const res = await fetch(`/api/orders/${modal._id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: editPhoneVal.trim() }),
+            });
+            if (res.ok) {
+                showToast('✅ Nomor WA berhasil diperbarui!');
+                setModal(prev => ({ ...prev, phone: editPhoneVal.trim() }));
+                setEditPhone(false);
+                fetchOrders();
+            } else {
+                showToast('⚠️ Gagal simpan, coba lagi.');
+            }
+        } catch {
+            showToast('⚠️ Koneksi gagal.');
+        }
+    };
 
     // Debounce search input
     const handleSearchInput = (val) => {
@@ -296,14 +319,14 @@ export default function AdminOrdersPage() {
                                     <td><span className={`badge badge-${o.status}`}>{o.status}</span></td>
                                     <td>
                                         {o.paymentProofUrl
-                                            ? <button onClick={() => { setModal(o); setResendEmail(o.email); }} style={{ background: 'none', border: 'none', color: 'var(--clay-orange)', fontWeight: 700, fontSize: '.78rem', cursor: 'pointer', padding: 0 }}>📎 Lihat</button>
+                                            ? <button onClick={() => { setModal(o); setResendEmail(o.email); setEditPhone(false); }} style={{ background: 'none', border: 'none', color: 'var(--clay-orange)', fontWeight: 700, fontSize: '.78rem', cursor: 'pointer', padding: 0 }}>📎 Lihat</button>
                                             : <span style={{ color: 'var(--muted)', fontSize: '.78rem' }}>-</span>
                                         }
                                     </td>
                                     <td style={{ fontSize: '.78rem', whiteSpace: 'nowrap' }}>{fmtDate(o.createdAt)}</td>
                                     <td>
                                         <div style={{ display: 'flex', gap: 4 }}>
-                                            <button className="action-btn action-info" onClick={() => { setModal(o); setResendEmail(o.email); }} title="Detail">👁</button>
+                                            <button className="action-btn action-info" onClick={() => { setModal(o); setResendEmail(o.email); setEditPhone(false); }} title="Detail">👁</button>
                                             <button
                                                 className="action-btn"
                                                 onClick={() => handleWA(o)}
@@ -405,7 +428,46 @@ export default function AdminOrdersPage() {
                                 ['ID', modal._id?.toString().slice(-8).toUpperCase()],
                                 ['Nama', modal.name],
                                 ['Email', modal.email],
-                                ['WhatsApp', modal.phone],
+                            ].map(([k, v]) => (
+                                <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,.05)', fontSize: '.88rem' }}>
+                                    <span style={{ color: 'var(--muted)', fontWeight: 600 }}>{k}</span>
+                                    <span style={{ fontWeight: 700 }}>{v}</span>
+                                </div>
+                            ))}
+
+                            {/* WhatsApp — editable */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,.05)', fontSize: '.88rem', gap: 8 }}>
+                                <span style={{ color: 'var(--muted)', fontWeight: 600, flexShrink: 0 }}>WhatsApp</span>
+                                {editPhone ? (
+                                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flex: 1, justifyContent: 'flex-end' }}>
+                                        <input
+                                            type="tel"
+                                            value={editPhoneVal}
+                                            onChange={e => setEditPhoneVal(e.target.value)}
+                                            onKeyDown={e => { if (e.key === 'Enter') savePhone(); if (e.key === 'Escape') setEditPhone(false); }}
+                                            autoFocus
+                                            style={{
+                                                padding: '5px 10px', borderRadius: 8, border: '2px solid var(--clay-orange)',
+                                                fontFamily: 'inherit', fontSize: '.85rem', fontWeight: 700,
+                                                width: 160, outline: 'none',
+                                            }}
+                                        />
+                                        <button onClick={savePhone} style={{ padding: '5px 10px', background: 'var(--clay-orange)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer', fontSize: '.8rem' }}>Simpan</button>
+                                        <button onClick={() => setEditPhone(false)} style={{ padding: '5px 8px', background: '#f0f0f0', color: '#888', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: '.8rem' }}>✕</button>
+                                    </div>
+                                ) : (
+                                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                                        <span style={{ fontWeight: 700 }}>{modal.phone}</span>
+                                        <button
+                                            onClick={() => { setEditPhone(true); setEditPhoneVal(modal.phone || ''); }}
+                                            title="Edit nomor WA"
+                                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '.85rem', color: 'var(--clay-orange)', padding: '2px 4px', borderRadius: 6, lineHeight: 1 }}
+                                        >✏️</button>
+                                    </div>
+                                )}
+                            </div>
+
+                            {[
                                 ['Bank', modal.bankName],
                                 ['Rekening', modal.bankNumber],
                                 ['Atas Nama', modal.bankHolder],
