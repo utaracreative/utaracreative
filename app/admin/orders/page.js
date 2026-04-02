@@ -22,20 +22,6 @@ export default function AdminOrdersPage() {
     const [approveLoading, setApproveLoading] = useState(false);
     const [editPhone, setEditPhone] = useState(false);
     const [editPhoneVal, setEditPhoneVal] = useState('');
-    const [fuIds, setFuIds] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('fu_order_ids') || '[]'); }
-        catch { return []; }
-    });
-
-    const markFU = (id, status) => {
-        const key = `${id}_${status}`;
-        setFuIds(prev => {
-            if (prev.includes(key)) return prev;
-            const next = [...prev, key];
-            try { localStorage.setItem('fu_order_ids', JSON.stringify(next)); } catch {}
-            return next;
-        });
-    };
 
     const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3000); };
 
@@ -160,7 +146,7 @@ export default function AdminOrdersPage() {
         setResendLoading(false);
     };
 
-    const handleWA = (order, isReminder = false) => {
+    const handleWA = async (order, isReminder = false) => {
         let phone = String(order.phone || '').replace(/\D/g, '');
         if (phone.startsWith('0')) phone = '62' + phone.substring(1);
         let msg = '';
@@ -191,7 +177,15 @@ export default function AdminOrdersPage() {
             msg = `Halo kak ${order.name}, mengenai pesanan kakak...`;
         }
         window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-        markFU(order._id, order.status);
+        // Simpan status FU ke database agar sinkron di semua device
+        try {
+            await fetch(`/api/orders/${order._id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fuForStatus: order.status }),
+            });
+            fetchOrders();
+        } catch { }
     };
 
     const toggleSelect = (id) => setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -330,13 +324,13 @@ export default function AdminOrdersPage() {
                                             <button
                                                 className="action-btn"
                                                 onClick={() => handleWA(o)}
-                                                title={fuIds.includes(`${o._id}_${o.status}`) ? 'Sudah di-FU ✓' : 'Follow Up WA'}
-                                                style={fuIds.includes(`${o._id}_${o.status}`)
+                                                title={o.fuForStatus === o.status ? 'Sudah di-FU ✓' : 'Follow Up WA'}
+                                                style={o.fuForStatus === o.status
                                                     ? { background: '#e0e0e0', color: '#888', border: '1px solid rgba(0,0,0,.12)' }
                                                     : { background: '#e8f5e9', color: '#2e7d32', border: '1px solid rgba(46,125,50,.2)' }
                                                 }
                                             >
-                                                {fuIds.includes(`${o._id}_${o.status}`) ? '✓' : '💬'}
+                                                {o.fuForStatus === o.status ? '✓' : '💬'}
                                             </button>
                                             {o.status === 'pending' && (
                                                 <>
