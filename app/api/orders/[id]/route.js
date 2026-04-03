@@ -43,6 +43,13 @@ export async function PATCH(request, { params }) {
             }
         }
 
+        if (body.status === 'approved') {
+            const existingOrder = await Order.findById(params.id).select('status approvedAt').lean();
+            if (existingOrder && !existingOrder.approvedAt) {
+                body.approvedAt = new Date();
+            }
+        }
+
         const order = await Order.findByIdAndUpdate(params.id, body, { new: true });
         if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 

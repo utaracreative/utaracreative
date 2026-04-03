@@ -84,17 +84,46 @@ export async function GET(request) {
         const startOfToday = new Date(`${todayStr}T00:00:00.000+08:00`);
         const endOfToday = new Date(`${todayStr}T23:59:59.999+08:00`);
 
-        // Today totals
-        const [todayTotal, todayApproved] = await Promise.all([
+        // "Yesterday" bounds
+        const dYesterday = new Date(dToday.getTime() - (24 * 60 * 60 * 1000));
+        const yesterdayStr = dYesterday.toISOString().split('T')[0];
+        const startOfYesterday = new Date(`${yesterdayStr}T00:00:00.000+08:00`);
+        const endOfYesterday = new Date(`${yesterdayStr}T23:59:59.999+08:00`);
+
+        // Today totals and Today/Yesterday Revenue
+        const [todayTotal, todayApproved, todayRevAgg, yesterdayRevAgg] = await Promise.all([
             Order.countDocuments({ createdAt: { $gte: startOfToday, $lte: endOfToday } }),
-            Order.countDocuments({ status: 'approved', createdAt: { $gte: startOfToday, $lte: endOfToday } })
+            Order.countDocuments({ status: 'approved',
+                $or: [
+                    { approvedAt: { $gte: startOfToday, $lte: endOfToday } },
+                    { approvedAt: { $exists: false }, createdAt: { $gte: startOfToday, $lte: endOfToday } }
+                ]
+            }),
+            Order.aggregate([
+                { $match: { status: 'approved', $or: [ { approvedAt: { $gte: startOfToday, $lte: endOfToday } }, { approvedAt: { $exists: false }, createdAt: { $gte: startOfToday, $lte: endOfToday } } ] } },
+                { $group: { _id: null, total: { $sum: '$totalAmount' } } }
+            ]),
+            Order.aggregate([
+                { $match: { status: 'approved', $or: [ { approvedAt: { $gte: startOfYesterday, $lte: endOfYesterday } }, { approvedAt: { $exists: false }, createdAt: { $gte: startOfYesterday, $lte: endOfYesterday } } ] } },
+                { $group: { _id: null, total: { $sum: '$totalAmount' } } }
+            ])
         ]);
 
-        // Chart data for selected period
-        const periodOrders = await Order.find({
-            status: 'approved',
-            createdAt: { $gte: startDate, $lte: endDate }
-        }).select('createdAt totalAmount').lean();
+        const todayRevenue = todayRevAgg[0]?.total || 0;
+        const yesterdayRevenue = yesterdayRevAgg[0]?.total || 0;
+
+        // Fetch two distinct sets of data for the chart:
+        const [createdOrders, approvedOrders] = await Promise.all([
+            Order.find({ createdAt: { $gte: startDate, $lte: endDate } }).select('createdAt').lean(),
+            Order.find({
+                status: 'approved',
+                $or: [
+                    { approvedAt: { $gte: startDate, $lte: endDate } },
+                    { approvedAt: { $exists: false }, createdAt: { $gte: startDate, $lte: endDate } },
+                    { approvedAt: null, createdAt: { $gte: startDate, $lte: endDate } }
+                ]
+            }).select('createdAt approvedAt totalAmount').lean()
+        ]);
 
         // Build chart buckets based on mode
         const buckets = {};
@@ -104,61 +133,61 @@ export async function GET(request) {
             // For today, show 24 hourly buckets based on WITA
             for (let h = 0; h < 24; h++) {
                 const label = `${String(h).padStart(2, '0')}:00`;
-                buckets[label] = { date: label, count: 0, revenue: 0 };
+                buckets[label] = { date: label, orders: 0, closings: 0, revenue: 0 };
             }
-            periodOrders.forEach(o => {
-                const d = new Date(o.createdAt);
-                // Get hour in WITA
-                const witaHour = Number(new Intl.DateTimeFormat('en-US', { ...tzOptions, hour: 'numeric', hour12: false }).format(d));
-                const label = `${String(witaHour === 24 ? 0 : witaHour).padStart(2, '0')}:00`;
-                if (buckets[label]) {
-                    buckets[label].count += 1;
-                    buckets[label].revenue += o.totalAmount || 0;
-                }
-            });
         } else if (mode === 'month') {
-            // Daily buckets for the month
             const y = parseInt(searchParams.get('year') || String(nowWita.getFullYear()), 10);
             const m = parseInt(searchParams.get('month') || String(nowWita.getMonth() + 1), 10);
             const daysInMonth = new Date(y, m, 0).getDate();
             for (let d = 1; d <= daysInMonth; d++) {
-                const label = `${String(d).padStart(2, '0')}`;
-                buckets[label] = { date: label, count: 0, revenue: 0 };
+                // Ensure date format "01 Apr", "02 Apr" using localized string in UTC to avoid jitter
+                const dateObj = new Date(Date.UTC(y, m - 1, d));
+                const label = dateObj.toLocaleDateString('id-ID', { timeZone: 'UTC', day: '2-digit', month: 'short' });
+                // We use UTC format because we manually aligned y, m, d to the logical date
+                buckets[label] = { date: label, orders: 0, closings: 0, revenue: 0 };
             }
-            periodOrders.forEach(o => {
-                const d = new Date(o.createdAt);
-                const witaDay = new Intl.DateTimeFormat('en-US', { ...tzOptions, day: '2-digit' }).format(d);
-                if (buckets[witaDay]) {
-                    buckets[witaDay].count += 1;
-                    buckets[witaDay].revenue += o.totalAmount || 0;
-                }
-            });
         } else {
-            // Daily buckets for 7d / 30d / range
             const startWita = new Date(startDate.getTime() + (8 * 60 * 60 * 1000));
             const endWita = new Date(endDate.getTime() + (8 * 60 * 60 * 1000));
-            const days = Math.min(Math.ceil((endWita - startWita) / 86400000) + 1, 40);
-
-            for (let i = 0; i < days; i++) {
-                // Generate chronological buckets using manual offset just for the loop boundaries
+            const days = Math.min(Math.ceil((endWita - startWita) / 86400000), 40);
+            
+            for (let i = 0; i <= days; i++) {
                 const d = new Date(startWita.getTime() + (i * 24 * 60 * 60 * 1000));
-                // We simulate it as UTC to grab the day/month safely
                 const label = d.toLocaleDateString('id-ID', { timeZone: 'UTC', day: '2-digit', month: 'short' });
-                buckets[label] = { date: label, count: 0, revenue: 0 };
-            }
-            periodOrders.forEach(o => {
-                const d = new Date(o.createdAt);
-                const label = d.toLocaleDateString('id-ID', { ...tzOptions, day: '2-digit', month: 'short' });
-                if (buckets[label]) {
-                    buckets[label].count += 1;
-                    buckets[label].revenue += o.totalAmount || 0;
+                if (d.getTime() <= endWita.getTime()) {
+                    buckets[label] = { date: label, orders: 0, closings: 0, revenue: 0 };
                 }
-            });
+            }
         }
 
-        // Period-specific stats for the "period banner"
-        const periodRevenue = periodOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
-        const periodOrderCount = periodOrders.length;
+        const getBucketLabel = (d) => {
+            if (mode === 'today') {
+                const witaHour = Number(new Intl.DateTimeFormat('en-US', { ...tzOptions, hour: 'numeric', hour12: false }).format(d));
+                return `${String(witaHour === 24 ? 0 : witaHour).padStart(2, '0')}:00`;
+            } else {
+                return d.toLocaleDateString('id-ID', { ...tzOptions, day: '2-digit', month: 'short' });
+            }
+        };
+
+        // Populate Orders (Created)
+        createdOrders.forEach(o => {
+            const label = getBucketLabel(new Date(o.createdAt));
+            if (buckets[label]) buckets[label].orders += 1;
+        });
+
+        // Populate Closings & Revenue (Approved)
+        approvedOrders.forEach(o => {
+            const actionDate = new Date(o.approvedAt || o.createdAt);
+            const label = getBucketLabel(actionDate);
+            if (buckets[label]) {
+                buckets[label].closings += 1;
+                buckets[label].revenue += o.totalAmount || 0;
+            }
+        });
+
+        const periodRevenue = approvedOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+        const periodOrderCount = createdOrders.length;
+        const periodClosingCount = approvedOrders.length;
 
         // Source stats (all-time) - where leads come from
         const sourceAgg = await Order.aggregate([
@@ -173,10 +202,10 @@ export async function GET(request) {
         return NextResponse.json({
             stats: {
                 total: totalCount, pending: pendingCount, approved: approvedCount, rejected: rejectedCount, revenue,
-                todayTotal, todayApproved
+                todayTotal, todayApproved, todayRevenue, yesterdayRevenue
             },
             chart: Object.values(buckets),
-            period: { revenue: periodRevenue, orders: periodOrderCount },
+            period: { revenue: periodRevenue, orders: periodOrderCount, closings: periodClosingCount },
             recent,
             sourceStats,
         });
