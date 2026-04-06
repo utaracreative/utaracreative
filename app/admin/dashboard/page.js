@@ -15,6 +15,7 @@ export default function AdminDashboard() {
     const [greeting, setGreeting] = useState('');
     const [animated, setAnimated] = useState(false);
     const [sourceStats, setSourceStats] = useState([]);
+    const [bankStats, setBankStats] = useState([]);
 
     // Period selector state
     const now = new Date();
@@ -46,6 +47,7 @@ export default function AdminDashboard() {
             setPeriod(data.period || { revenue: 0, orders: 0 });
             setRecent(data.recent || []);
             setSourceStats(data.sourceStats || []);
+            setBankStats(data.bankStats || []);
         } catch (err) {
             console.error(err);
         }
@@ -408,8 +410,9 @@ export default function AdminDashboard() {
                 </div>
             </div>
 
+            <div className="dash-row" style={{ alignItems: 'flex-start' }}>
             {/* Lead Source Breakdown */}
-            <div className="dash-card" style={{ opacity: animated ? 1 : 0, transform: animated ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity .4s ease .58s, transform .4s ease .58s' }}>
+            <div className="dash-card" style={{ flex: 1, opacity: animated ? 1 : 0, transform: animated ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity .4s ease .58s, transform .4s ease .58s' }}>
                 <div className="dash-card-header">
                     <div>
                         <div className="dash-card-title">📡 Sumber Lead</div>
@@ -478,6 +481,48 @@ export default function AdminDashboard() {
                         </div>
                     );
                 })()}
+            </div>
+
+            {/* Bank Popularity */}
+            <div className="dash-card" style={{ flex: 2, opacity: animated ? 1 : 0, transform: animated ? 'translateY(0)' : 'translateY(20px)', transition: 'opacity .4s ease .6s, transform .4s ease .6s', overflow: 'hidden' }}>
+                <div className="dash-card-header">
+                    <div>
+                        <div className="dash-card-title">🏦 Bank Terpopuler</div>
+                        <div className="dash-card-sub">Pilihan pembayaran pembeli</div>
+                    </div>
+                </div>
+                {bankStats.length === 0 ? (
+                    <div className="dash-empty">
+                        <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🏦</div>
+                        <p>Belum ada data</p>
+                    </div>
+                ) : (
+                    <div style={{ overflowX: 'auto', margin: '0 -20px -20px -20px', padding: '0 20px 20px 20px' }}>
+                        <table className="dash-table" style={{ width: '100%', minWidth: '420px', fontSize: '.85rem' }}>
+                            <thead>
+                                <tr>
+                                    <th>Nama Bank</th>
+                                    <th style={{ textAlign: 'center' }}>Hari Ini</th>
+                                    <th style={{ textAlign: 'center' }}>7 Hari</th>
+                                    <th style={{ textAlign: 'center' }}>Bulan Ini</th>
+                                    <th style={{ textAlign: 'center' }}>Lifetime</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {bankStats.map((b) => (
+                                    <tr key={b.bankName}>
+                                        <td style={{ fontWeight: 800 }}>{b.bankName}</td>
+                                        <td style={{ textAlign: 'center', color: b.today > 0 ? '#4d96ff' : 'var(--muted)', fontWeight: b.today > 0 ? 800 : 500 }}>{b.today}</td>
+                                        <td style={{ textAlign: 'center', color: b.week > 0 ? '#ff9f43' : 'var(--muted)', fontWeight: b.week > 0 ? 800 : 500 }}>{b.week}</td>
+                                        <td style={{ textAlign: 'center', color: b.month > 0 ? '#6bcb77' : 'var(--muted)', fontWeight: b.month > 0 ? 800 : 500 }}>{b.month}</td>
+                                        <td style={{ textAlign: 'center', fontWeight: 800 }}>{b.lifetime}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
             </div>
 
             {/* Recent Orders */}

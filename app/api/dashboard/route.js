@@ -27,39 +27,29 @@ export async function GET(request) {
             startDate = new Date(from + 'T00:00:00.000+08:00');
             endDate = new Date(to + 'T23:59:59.999+08:00');
         } else if (mode === 'month') {
-            const y = parseInt(searchParams.get('year') || String(nowWita.getFullYear()), 10);
-            const m = parseInt(searchParams.get('month') || String(nowWita.getMonth() + 1), 10);
+            const y = parseInt(searchParams.get('year') || nowWita.toISOString().split('T')[0].split('-')[0], 10);
+            const m = parseInt(searchParams.get('month') || nowWita.toISOString().split('T')[0].split('-')[1], 10);
             startDate = new Date(`${y}-${String(m).padStart(2, '0')}-01T00:00:00.000+08:00`);
             const lastDay = new Date(y, m, 0).getDate();
             endDate = new Date(`${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}T23:59:59.999+08:00`);
         } else if (mode === 'today') {
-            const yyyy = nowWita.getFullYear();
-            const mm = String(nowWita.getMonth() + 1).padStart(2, '0');
-            const dd = String(nowWita.getDate()).padStart(2, '0');
+            const [yyyy, mm, dd] = nowWita.toISOString().split('T')[0].split('-');
             startDate = new Date(`${yyyy}-${mm}-${dd}T00:00:00.000+08:00`);
             endDate = new Date(`${yyyy}-${mm}-${dd}T23:59:59.999+08:00`);
         } else if (mode === '30d') {
-            const yyyy = nowWita.getFullYear();
-            const mm = String(nowWita.getMonth() + 1).padStart(2, '0');
-            const dd = String(nowWita.getDate()).padStart(2, '0');
+            const [yyyy, mm, dd] = nowWita.toISOString().split('T')[0].split('-');
             endDate = new Date(`${yyyy}-${mm}-${dd}T23:59:59.999+08:00`);
 
             const startWita = new Date(nowWita.getTime() - (29 * 24 * 60 * 60 * 1000));
-            const sy = startWita.getFullYear();
-            const sm = String(startWita.getMonth() + 1).padStart(2, '0');
-            const sd = String(startWita.getDate()).padStart(2, '0');
+            const [sy, sm, sd] = startWita.toISOString().split('T')[0].split('-');
             startDate = new Date(`${sy}-${sm}-${sd}T00:00:00.000+08:00`);
         } else {
             // default 7 days ('7d')
-            const yyyy = nowWita.getFullYear();
-            const mm = String(nowWita.getMonth() + 1).padStart(2, '0');
-            const dd = String(nowWita.getDate()).padStart(2, '0');
+            const [yyyy, mm, dd] = nowWita.toISOString().split('T')[0].split('-');
             endDate = new Date(`${yyyy}-${mm}-${dd}T23:59:59.999+08:00`);
 
             const startWita = new Date(nowWita.getTime() - (6 * 24 * 60 * 60 * 1000));
-            const sy = startWita.getFullYear();
-            const sm = String(startWita.getMonth() + 1).padStart(2, '0');
-            const sd = String(startWita.getDate()).padStart(2, '0');
+            const [sy, sm, sd] = startWita.toISOString().split('T')[0].split('-');
             startDate = new Date(`${sy}-${sm}-${sd}T00:00:00.000+08:00`);
         }
 
@@ -160,6 +150,8 @@ export async function GET(request) {
             }
         }
 
+
+        console.log("startDate:", startDate, "startOfToday:", startOfToday, "created:", createdOrders.length, "mode:", mode);
         const getBucketLabel = (d) => {
             if (mode === 'today') {
                 const witaHour = Number(new Intl.DateTimeFormat('en-US', { ...tzOptions, hour: 'numeric', hour12: false }).format(d));
@@ -196,6 +188,52 @@ export async function GET(request) {
         ]);
         const sourceStats = sourceAgg.map(s => ({ source: s._id || 'organic', count: s.count }));
 
+        // Bank Stats (Facet)
+        const [yWita, mWita] = dToday.toISOString().split('T')[0].split('-');
+        const startOfThisMonth = new Date(`${yWita}-${mWita}-01T00:00:00.000+08:00`);
+        const d7Days = new Date(dToday.getTime() - (6 * 24 * 60 * 60 * 1000));
+        const [sy7, sm7, sd7] = d7Days.toISOString().split('T')[0].split('-');
+        const startOf7Days = new Date(`${sy7}-${sm7}-${sd7}T00:00:00.000+08:00`);
+
+        const bankAgg = await Order.aggregate([
+            {
+                $facet: {
+                    lifetime: [
+                        { $group: { _id: "$bankName", count: { $sum: 1 } } }
+                    ],
+                    month: [
+                        { $match: { createdAt: { $gte: startOfThisMonth } } },
+                        { $group: { _id: "$bankName", count: { $sum: 1 } } }
+                    ],
+                    week: [
+                        { $match: { createdAt: { $gte: startOf7Days } } },
+                        { $group: { _id: "$bankName", count: { $sum: 1 } } }
+                    ],
+                    today: [
+                        { $match: { createdAt: { $gte: startOfToday, $lte: endOfToday } } },
+                        { $group: { _id: "$bankName", count: { $sum: 1 } } }
+                    ]
+                }
+            }
+        ]);
+
+        const facetData = bankAgg[0] || {};
+        const bankMap = {};
+        const addToMap = (arr, key) => {
+            if (!arr) return;
+            arr.forEach(b => {
+                const name = b._id || 'Unknown';
+                if (!bankMap[name]) bankMap[name] = { bankName: name, today: 0, week: 0, month: 0, lifetime: 0 };
+                bankMap[name][key] = b.count;
+            });
+        };
+        addToMap(facetData.lifetime, 'lifetime');
+        addToMap(facetData.month, 'month');
+        addToMap(facetData.week, 'week');
+        addToMap(facetData.today, 'today');
+        
+        const bankStats = Object.values(bankMap).sort((a, b) => b.lifetime - a.lifetime);
+
         // Recent 5 orders (all-time)
         const recent = await Order.find({}).sort({ createdAt: -1 }).limit(5).lean();
 
@@ -208,6 +246,7 @@ export async function GET(request) {
             period: { revenue: periodRevenue, orders: periodOrderCount, closings: periodClosingCount },
             recent,
             sourceStats,
+            bankStats,
         });
     } catch (err) {
         console.error('[Dashboard API]', err);

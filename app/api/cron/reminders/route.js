@@ -49,6 +49,9 @@ export async function GET(request) {
                     await order.save();
                     results.success++;
                 } else {
+                    // Mark as sent anyway so we don't spam invalid emails endlessly in the next cron run
+                    order.reminderSent = true;
+                    await order.save();
                     results.failed++;
                     results.errors.push(`Send failed for ${order._id}: ${res?.error}`);
                 }

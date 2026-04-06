@@ -39,15 +39,15 @@ export async function POST(request) {
             );
         }
 
-        // Anti-Spam: 2. Pending Order Restriction (Soft Limit) - Prevent if a pending order exists for email/phone
-        const existingPendingOrder = await Order.findOne({
+        // Anti-Spam: 2. Pending Order Restriction (Soft Limit) - Max 2 pending orders per email/phone
+        const pendingOrdersCount = await Order.countDocuments({
             $or: [{ email }, { phone }],
             status: 'pending'
         });
 
-        if (existingPendingOrder) {
+        if (pendingOrdersCount >= 2) {
             return NextResponse.json(
-                { error: 'Anda masih memiliki pesanan yang belum dibayar. Silakan selesaikan pembayaran sebelumnya.' },
+                { error: 'Anda telah mencapai batas maksimal pesanan (2 pesanan belum dibayar). Silakan selesaikan pembayaran sebelumnya.' },
                 { status: 400 }
             );
         }
