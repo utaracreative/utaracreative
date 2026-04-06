@@ -2,6 +2,50 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
+const compressImage = (file) => {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 800; // Resolusi memadai untuk struk
+                const MAX_HEIGHT = 1200;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                } else {
+                    if (height > MAX_HEIGHT) {
+                        width *= MAX_HEIGHT / height;
+                        height = MAX_HEIGHT;
+                    }
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        // Return compressed file, keep original name
+                        resolve(new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() }));
+                    } else {
+                        resolve(file); // fallback if blob fails
+                    }
+                }, 'image/jpeg', 0.85); // 85% quality JPEG
+            };
+            img.onerror = () => resolve(file); // fallback jika parsing gagal (misal HEIC di browser lama)
+        };
+        reader.onerror = () => resolve(file);
+    });
+};
+
 export default function PaymentPage({ params }) {
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -244,21 +288,26 @@ export default function PaymentPage({ params }) {
                             <p style={{ fontWeight: 800, marginBottom: 12, fontSize: '.9rem', color: 'var(--text)' }}>📎 Upload Bukti Transfer</p>
 
                             <label style={{ display: 'block', border: '2px dashed rgba(255,159,67,.4)', background: proofFile ? 'rgba(107,203,119,.08)' : 'rgba(255,159,67,.04)', borderRadius: 14, padding: '24px 16px', textAlign: 'center', cursor: 'pointer', marginBottom: 12, transition: 'all .2s' }}>
-                                <input type="file" accept="image/*" style={{ display: 'none' }} onChange={e => {
+                                <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async e => {
                                     const file = e.target.files[0];
-                                    if (file && file.size > 5 * 1024 * 1024) {
-                                        setError('Ukuran maksimal 5MB. Pilih gambar yang lebih kecil.');
-                                        setProofFile(null);
-                                    } else {
-                                        setError('');
-                                        setProofFile(file);
+                                    if (file) {
+                                        if (file.size > 15 * 1024 * 1024) {
+                                            setError('Waduh, gambar ini lebih dari 15MB. Coba pilih jepretan/screenshot lain.');
+                                            setProofFile(null);
+                                        } else {
+                                            setError('');
+                                            setUploading(true); // Tampilkan status sibuk sebentar
+                                            const compressed = await compressImage(file);
+                                            setProofFile(compressed);
+                                            setUploading(false);
+                                        }
                                     }
                                 }} />
                                 <div style={{ fontSize: '2rem', marginBottom: 6 }}>{proofFile ? '✅' : '📸'}</div>
                                 <div style={{ fontSize: '.85rem', fontWeight: 700, color: proofFile ? '#1a7a40' : 'var(--clay-orange)' }}>
                                     {proofFile ? proofFile.name : 'Tap untuk upload gambar struk'}
                                 </div>
-                                <div style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: 4 }}>Maksimal 5MB (JPG/PNG)</div>
+                                <div style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: 4 }}>Otomatis dikompres &bull; Maks 15MB</div>
                             </label>
 
                             {error && <p style={{ color: '#9b2020', fontSize: '.82rem', marginBottom: 12, fontWeight: 600 }}>⚠️ {error}</p>}
