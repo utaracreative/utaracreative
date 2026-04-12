@@ -121,6 +121,15 @@ export async function POST(request) {
                 hour: '2-digit', minute: '2-digit'
             });
 
+            const sourceLabels = {
+                tiktok:    '🎵 TikTok Ads',
+                facebook:  '📘 Facebook Ads',
+                instagram: '📸 Instagram Ads',
+                google:    '🔍 Google Ads',
+                organic:   '🌱 Organik',
+            };
+            const sourceLabel = sourceLabels[order.source] || `🔗 ${order.source || 'Organik'}`;
+
             const text = [
                 `🔔 *ORDER BARU MASUK!*`,
                 `━━━━━━━━━━━━━━━━━━━━`,
@@ -128,6 +137,7 @@ export async function POST(request) {
                 `👤 *Nama:* ${order.name}`,
                 `📧 *Email:* ${order.email}`,
                 `📱 *WhatsApp:* ${order.phone}`,
+                `📣 *Sumber:* ${sourceLabel}`,
                 ``,
                 `🏦 *Bank Tujuan:* ${order.bankName}`,
                 `💳 *No. Rek:* \`${order.bankNumber}\``,
