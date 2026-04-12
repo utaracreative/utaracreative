@@ -3,10 +3,10 @@ import dbConnect from '@/lib/db';
 import Settings from '@/lib/models/Settings';
 import Order from '@/lib/models/Order';
 
-// Cache at CDN/Vercel edge: fresh 60s, stale for up to 5 min
-// Response is cached by Vercel Edge Network via Cache-Control header.
-// On-demand cache purge happens when admin saves settings (see /api/settings PUT)
-export const dynamic = 'force-dynamic';
+// Cache response di Vercel Edge selama 60 detik,
+// stale-while-revalidate 5 menit — mayoritas visitor tidak perlu hit MongoDB.
+// On-demand purge terjadi saat admin save settings (revalidatePath di /api/settings PUT)
+export const revalidate = 60;
 
 // Public keys safe to expose to anyone visiting the landing page
 const PUBLIC_KEYS = [

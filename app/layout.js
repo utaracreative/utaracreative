@@ -1,6 +1,7 @@
 import { Plus_Jakarta_Sans, Nunito } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
+import { unstable_cache } from 'next/cache';
 
 import dbConnect from '@/lib/db';
 import Settings from '@/lib/models/Settings';
@@ -51,16 +52,21 @@ export const viewport = {
 };
 
 
-// Fetch pixelId server-side so MetaPixel gets it without any client fetch
-async function getPixelId() {
-    try {
-        await dbConnect();
-        const setting = await Settings.findOne({ key: 'pixelId' }).lean();
-        return setting?.value || '';
-    } catch {
-        return '';
-    }
-}
+// Cache pixelId selama 5 menit — data ini jarang berubah,
+// tidak perlu query MongoDB di setiap request halaman.
+const getPixelId = unstable_cache(
+    async () => {
+        try {
+            await dbConnect();
+            const setting = await Settings.findOne({ key: 'pixelId' }).lean();
+            return setting?.value || '';
+        } catch {
+            return '';
+        }
+    },
+    ['pixel-id'],
+    { revalidate: 300 } // 5 menit
+);
 
 export default async function RootLayout({ children }) {
     const pixelId = await getPixelId();
