@@ -11,47 +11,37 @@ export const dynamic = 'force-dynamic'; // tetap dynamic agar tidak di-freeze Ne
 // Public keys safe to expose to anyone visiting the landing page
 const PUBLIC_KEYS = [
     'hargaAsli', 'hargaPromo', 'seatTersisa', 'seatTotal', 'namaKelas', 'badgeText',
-    'video1Url', 'video2Url', 'video3Url', 'pixelId', 'waAdmin'
+    'video1Url', 'video2Url', 'video3Url',
+    'video1Thumb', 'video2Thumb', 'video3Thumb',
+    'pixelId', 'waAdmin'
 ];
 
 const CITIES = ['Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Semarang', 'Makassar', 'Palembang', 'Yogyakarta', 'Malang', 'Bali', 'Depok', 'Bekasi', 'Tangerang', 'Bogor'];
 
 export async function GET() {
     try {
-        const data = await memCache('public-settings', async () => {
-            await dbConnect();
-            const [settings, recentOrdersData] = await Promise.all([
-                Settings.find({ key: { $in: PUBLIC_KEYS } }).lean(),
-                Order.find({ status: 'approved' })
-                    .sort({ approvedAt: -1 })
-                    .limit(10)
-                    .select('name approvedAt createdAt')
-                    .lean()
-            ]);
-
-            const map = {};
-            settings.forEach(s => { map[s.key] = s.value; });
-
-            const recentOrders = recentOrdersData.map((order, i) => {
-                const parts = order.name.trim().split(' ');
-                let displayName = parts[0];
-                if (parts.length > 1) {
-                    displayName += ' ' + parts[1].charAt(0).toUpperCase() + '.';
-                }
-                return {
-                    name: displayName,
-                    city: CITIES[i % CITIES.length],
-                    timestamp: order.approvedAt || order.createdAt
-                };
-            });
-
-            return { settings: map, recentOrders };
-        }, 60); // Cache 60 detik
+        // DEBUG: bypass cache sementara
+        await dbConnect();
+        const [settings, recentOrdersData] = await Promise.all([
+            Settings.find({ key: { $in: PUBLIC_KEYS } }).lean(),
+            Order.find({ status: 'approved' }).sort({ approvedAt: -1 }).limit(10).select('name approvedAt createdAt').lean()
+        ]);
+        const map = {};
+        settings.forEach(s => { map[s.key] = s.value; });
+        console.log('[DEBUG] settings found:', Object.keys(map));
+        const recentOrders = recentOrdersData.map((order, i) => {
+            const parts = order.name.trim().split(' ');
+            let displayName = parts[0];
+            if (parts.length > 1) displayName += ' ' + parts[1].charAt(0).toUpperCase() + '.';
+            return { name: displayName, city: CITIES[i % CITIES.length], timestamp: order.approvedAt || order.createdAt };
+        });
+        const data = { settings: map, recentOrders };
 
         const res = NextResponse.json(data);
         res.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
         return res;
     } catch (err) {
+        console.error('[public-settings ERROR]', err?.message, err?.stack);
         return NextResponse.json({ settings: {}, recentOrders: [] });
     }
 }

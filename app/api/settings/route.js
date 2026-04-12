@@ -4,6 +4,7 @@ import Settings from '@/lib/models/Settings';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { invalidateCache } from '@/lib/memCache';
 
 const KEYS = [
     'pixelId', 'pixelAccessToken', 'pixelTestEventCode',
@@ -50,12 +51,15 @@ export async function PUT(request) {
         }));
         await Settings.bulkWrite(ops);
 
-        // On-demand cache invalidation: purge CDN cache for public endpoints
-        // so visitors immediately see updated pricing/settings without waiting for TTL
+        // Invalidasi in-memory cache agar perubahan langsung berlaku di VPS
+        invalidateCache('public-settings');
+        invalidateCache('pixel-id');
+
+        // On-demand cache purge untuk Vercel Edge (no-op di VPS)
         try {
             revalidatePath('/api/public-settings');
             revalidatePath('/api/banks');
-        } catch (_) { /* revalidatePath is a no-op in non-Vercel environments */ }
+        } catch (_) { }
 
         return NextResponse.json({ success: true });
     } catch (err) {
