@@ -42,7 +42,7 @@ export default function AdminDashboard() {
             if (res.status === 401) { window.location.href = '/admin/login'; return; }
             const data = await res.json();
 
-            setStats(data.stats || {});
+            setStats(prev => ({ ...prev, ...(data.stats || {}) }));
             setChartData(data.chart || []);
             setPeriod(data.period || { revenue: 0, orders: 0 });
             setRecent(data.recent || []);
@@ -177,7 +177,7 @@ export default function AdminDashboard() {
                         {/* Bottom Row: Number */}
                         <div style={{ position: 'relative', zIndex: 1 }}>
                             <div className="dash-stat-num-text" style={{ fontFamily: '"Nunito", sans-serif', fontSize: '1.8rem', fontWeight: 900, color: 'var(--text)', lineHeight: 1 }}>
-                                {s.val.toLocaleString('id-ID')}
+                                {(s.val ?? 0).toLocaleString('id-ID')}
                             </div>
                         </div>
 

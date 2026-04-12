@@ -1,7 +1,6 @@
 import { Plus_Jakarta_Sans, Nunito } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
-import Script from 'next/script';
 import { memCache } from '@/lib/memCache';
 
 import dbConnect from '@/lib/db';
@@ -46,12 +45,10 @@ export const metadata = {
     },
 };
 
-// Resource hints for external CDNs
 export const viewport = {
     width: 'device-width',
     initialScale: 1,
 };
-
 
 // Cache pixelId 5 menit di memory — reliable di VPS/Docker standalone.
 // Jauh lebih cepat dari query MongoDB di setiap request.
@@ -75,14 +72,6 @@ export default async function RootLayout({ children }) {
     return (
         <html lang="id" className={`${jakarta.variable} ${nunito.variable}`}>
             <body>
-                {/* Meta Pixel — strategy="beforeInteractive" inject script sebelum hydration
-                    tanpa menyebabkan hydration mismatch. Lebih cepat dari afterInteractive. */}
-                {pixelId && (
-                    <Script id="meta-pixel-init" strategy="beforeInteractive">
-                        {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');`}
-                    </Script>
-                )}
-                {/* MetaPixel hanya untuk track SPA navigation (route change) */}
                 <MetaPixel pixelId={pixelId} />
                 {children}
             </body>
