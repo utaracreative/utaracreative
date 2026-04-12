@@ -29,15 +29,15 @@ export async function GET(request) {
     try {
         await dbConnect();
 
-        // 1. Remove payment proof URLs for approved orders older than 2 hours
-        const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        // 1. Remove payment proof URLs for approved orders older than 24 hours
+        const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
         const proofCleanup = await Order.updateMany(
             {
                 status: 'approved',
                 paymentProofUrl: { $ne: '' },
                 $or: [
-                    { approvedAt: { $lt: twoHoursAgo } },
-                    { approvedAt: { $exists: false }, updatedAt: { $lt: twoHoursAgo } }
+                    { approvedAt: { $lt: oneDayAgo } },
+                    { approvedAt: { $exists: false }, updatedAt: { $lt: oneDayAgo } }
                 ]
             },
             { $set: { paymentProofUrl: '' } }

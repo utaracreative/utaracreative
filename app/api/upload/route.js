@@ -1,7 +1,4 @@
 import { NextResponse } from 'next/server';
-import sharp from 'sharp';
-
-
 // Max file size 5MB in bytes
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -20,16 +17,10 @@ export async function POST(request) {
 
         const buffer = Buffer.from(await file.arrayBuffer());
 
-        // Compress and convert to webp using sharp with more aggressive settings
-        const compressedBuffer = await sharp(buffer)
-            .resize({ width: 500, withoutEnlargement: true }) // Smaller width for receipts
-            .webp({ quality: 40, effort: 6 }) // Lower quality and max compression effort
-            .toBuffer();
-
-        // With quality 40, max width 500px, and max effort, webp usually hits ~10-30kb.
-
-        const base64Image = compressedBuffer.toString('base64');
-        const fileUrl = `data:image/webp;base64,${base64Image}`;
+        // Tanpa kompresi sharp agar server tidak overload/stuck
+        const mimeType = file.type || 'image/jpeg';
+        const base64Data = buffer.toString('base64');
+        const fileUrl = `data:${mimeType};base64,${base64Data}`;
 
         return NextResponse.json({ success: true, url: fileUrl });
     } catch (err) {
