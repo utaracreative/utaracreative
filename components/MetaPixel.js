@@ -1,45 +1,41 @@
 'use client';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect } from 'react';
-import Script from 'next/script';
+import { Suspense, useEffect, useRef } from 'react';
 
+/**
+ * MetaPixel — hanya handle SPA navigation tracking.
+ * PageView pertama sudah di-fire via inline <script> di layout.js
+ * agar fire secepat HTML diparse browser (untuk meningkatkan LP View rate).
+ */
 function MetaPixelContent({ pixelId }) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
-
-    // Don't load pixel on admin pages at all
+    const isFirstMount = useRef(true);
     const isAdmin = pathname.startsWith('/admin');
 
     useEffect(() => {
-        if (isAdmin || !pixelId) return;
+        // Skip mount awal — sudah di-handle oleh inline script di <head>
+        if (isFirstMount.current) {
+            isFirstMount.current = false;
+            // Tetap track AddToCart kalau user langsung buka halaman /checkout
+            if (!isAdmin && pixelId && typeof window.fbq === 'function' && pathname === '/checkout') {
+                window.fbq('track', 'AddToCart');
+            }
+            return;
+        }
 
+        // Hanya fire saat terjadi navigasi SPA (route change)
+        if (isAdmin || !pixelId) return;
         if (typeof window.fbq === 'function') {
             window.fbq('track', 'PageView');
-
             if (pathname === '/checkout') {
                 window.fbq('track', 'AddToCart');
             }
         }
     }, [pathname, searchParams, pixelId, isAdmin]);
 
-    // Don't render the script on admin pages or when no pixelId
-    if (isAdmin || !pixelId) return null;
-
-    return (
-        <Script id="meta-pixel" strategy="afterInteractive">
-            {`
-                !function(f,b,e,v,n,t,s)
-                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                n.queue=[];t=b.createElement(e);t.async=!0;
-                t.src=v;s=b.getElementsByTagName(e)[0];
-                s.parentNode.insertBefore(t,s)}(window, document,'script',
-                'https://connect.facebook.net/en_US/fbevents.js');
-                fbq('init', '${pixelId}');
-            `}
-        </Script>
-    );
+    // Tidak perlu render <Script> — sudah inline di layout.js
+    return null;
 }
 
 export default function MetaPixel({ pixelId }) {
