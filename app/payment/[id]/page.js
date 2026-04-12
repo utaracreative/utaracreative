@@ -4,47 +4,47 @@ import Link from 'next/link';
 
 const compressImage = (file) => {
     return new Promise((resolve) => {
+        // Timeout fallback: max 8 detik, kalau gagal pakai file asli
+        const timeout = setTimeout(() => resolve(file), 8000);
+
         const reader = new FileReader();
         reader.readAsDataURL(file);
         reader.onload = (event) => {
             const img = new Image();
             img.src = event.target.result;
             img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const MAX_WIDTH = 800; // Resolusi memadai untuk struk
-                const MAX_HEIGHT = 1200;
-                let width = img.width;
-                let height = img.height;
+                clearTimeout(timeout);
+                try {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800;
+                    const MAX_HEIGHT = 1200;
+                    let width = img.width;
+                    let height = img.height;
 
-                if (width > height) {
-                    if (width > MAX_WIDTH) {
-                        height *= MAX_WIDTH / width;
-                        width = MAX_WIDTH;
-                    }
-                } else {
-                    if (height > MAX_HEIGHT) {
-                        width *= MAX_HEIGHT / height;
-                        height = MAX_HEIGHT;
-                    }
-                }
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
-                canvas.toBlob((blob) => {
-                    if (blob) {
-                        // Return compressed file, keep original name
-                        resolve(new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() }));
+                    if (width > height) {
+                        if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
                     } else {
-                        resolve(file); // fallback if blob fails
+                        if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
                     }
-                }, 'image/jpeg', 0.85); // 85% quality JPEG
+                    canvas.width = Math.round(width);
+                    canvas.height = Math.round(height);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob((blob) => {
+                        clearTimeout(timeout);
+                        resolve(blob
+                            ? new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() })
+                            : file
+                        );
+                    }, 'image/jpeg', 0.82);
+                } catch { clearTimeout(timeout); resolve(file); }
             };
-            img.onerror = () => resolve(file); // fallback jika parsing gagal (misal HEIC di browser lama)
+            img.onerror = () => { clearTimeout(timeout); resolve(file); };
         };
-        reader.onerror = () => resolve(file);
+        reader.onerror = () => { clearTimeout(timeout); resolve(file); };
     });
 };
+
 
 export default function PaymentPage({ params }) {
     const [order, setOrder] = useState(null);
@@ -84,19 +84,32 @@ export default function PaymentPage({ params }) {
         setUploading(true); setError('');
 
         try {
-            // Upload file first
             const formData = new FormData();
             formData.append('file', proofFile);
 
-            const uploadRes = await fetch('/api/upload', {
-                method: 'POST',
-                body: formData
-            });
-            const uploadData = await uploadRes.json();
+            // Timeout 30 detik agar tidak stuck diam kalau koneksi lambat
+            const controller = new AbortController();
+            const uploadTimeout = setTimeout(() => controller.abort(), 30000);
 
+            let uploadRes;
+            try {
+                uploadRes = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData,
+                    signal: controller.signal,
+                });
+            } catch (fetchErr) {
+                if (fetchErr.name === 'AbortError') {
+                    throw new Error('Koneksi terlalu lambat, coba lagi dengan jaringan yang lebih stabil.');
+                }
+                throw new Error('Gagal terhubung ke server. Pastikan internet kamu aktif.');
+            } finally {
+                clearTimeout(uploadTimeout);
+            }
+
+            const uploadData = await uploadRes.json();
             if (!uploadRes.ok) throw new Error(uploadData.error || 'Gagal upload gambar');
 
-            // Now patch the order with the returned URL
             await fetch(`/api/orders/${params.id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
@@ -107,6 +120,7 @@ export default function PaymentPage({ params }) {
         } catch (err) { setError(err.message || 'Gagal mengirim. Coba lagi.'); }
         finally { setUploading(false); }
     };
+
 
     const fmt = n => 'Rp ' + n?.toLocaleString('id-ID');
 
@@ -290,17 +304,16 @@ export default function PaymentPage({ params }) {
                             <label style={{ display: 'block', border: '2px dashed rgba(255,159,67,.4)', background: proofFile ? 'rgba(107,203,119,.08)' : 'rgba(255,159,67,.04)', borderRadius: 14, padding: '24px 16px', textAlign: 'center', cursor: 'pointer', marginBottom: 12, transition: 'all .2s' }}>
                                 <input type="file" accept="image/*" style={{ display: 'none' }} onChange={async e => {
                                     const file = e.target.files[0];
-                                    if (file) {
-                                        if (file.size > 15 * 1024 * 1024) {
-                                            setError('Waduh, gambar ini lebih dari 15MB. Coba pilih jepretan/screenshot lain.');
-                                            setProofFile(null);
-                                        } else {
-                                            setError('');
-                                            setUploading(true); // Tampilkan status sibuk sebentar
-                                            const compressed = await compressImage(file);
-                                            setProofFile(compressed);
-                                            setUploading(false);
-                                        }
+                                    if (!file) return;
+                                    if (file.size > 15 * 1024 * 1024) {
+                                        setError('Waduh, gambar ini lebih dari 15MB. Coba pilih jepretan/screenshot lain.');
+                                        setProofFile(null);
+                                    } else {
+                                        setError('');
+                                        // ⚠️ Jangan set uploading=true di sini — itu untuk submit
+                                        // Compress diam-diam tanpa blokir tombol submit
+                                        const compressed = await compressImage(file);
+                                        setProofFile(compressed);
                                     }
                                 }} />
                                 <div style={{ fontSize: '2rem', marginBottom: 6 }}>{proofFile ? '✅' : '📸'}</div>
