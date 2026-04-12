@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Settings from '@/lib/models/Settings';
 import Order from '@/lib/models/Order';
+import { memCache } from '@/lib/memCache';
 
-// Cache response di Vercel Edge selama 60 detik,
-// stale-while-revalidate 5 menit — mayoritas visitor tidak perlu hit MongoDB.
-// On-demand purge terjadi saat admin save settings (revalidatePath di /api/settings PUT)
-export const revalidate = 60;
+// Di VPS, proses Node persistent jadi in-memory cache sangat efektif.
+// Mayoritas visitor tidak akan hit MongoDB sama sekali.
+export const dynamic = 'force-dynamic'; // tetap dynamic agar tidak di-freeze Next.js
 
 // Public keys safe to expose to anyone visiting the landing page
 const PUBLIC_KEYS = [
@@ -14,43 +14,44 @@ const PUBLIC_KEYS = [
     'video1Url', 'video2Url', 'video3Url', 'pixelId', 'waAdmin'
 ];
 
+const CITIES = ['Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Semarang', 'Makassar', 'Palembang', 'Yogyakarta', 'Malang', 'Bali', 'Depok', 'Bekasi', 'Tangerang', 'Bogor'];
+
 export async function GET() {
     try {
-        await dbConnect();
+        const data = await memCache('public-settings', async () => {
+            await dbConnect();
+            const [settings, recentOrdersData] = await Promise.all([
+                Settings.find({ key: { $in: PUBLIC_KEYS } }).lean(),
+                Order.find({ status: 'approved' })
+                    .sort({ approvedAt: -1 })
+                    .limit(10)
+                    .select('name approvedAt createdAt')
+                    .lean()
+            ]);
 
-        const [settings, recentOrdersData] = await Promise.all([
-            Settings.find({ key: { $in: PUBLIC_KEYS } }).lean(),
-            Order.find({ status: 'approved' })
-                .sort({ approvedAt: -1 })
-                .limit(10)
-                .select('name approvedAt createdAt')
-                .lean()
-        ]);
+            const map = {};
+            settings.forEach(s => { map[s.key] = s.value; });
 
-        const map = {};
-        settings.forEach(s => { map[s.key] = s.value; });
+            const recentOrders = recentOrdersData.map((order, i) => {
+                const parts = order.name.trim().split(' ');
+                let displayName = parts[0];
+                if (parts.length > 1) {
+                    displayName += ' ' + parts[1].charAt(0).toUpperCase() + '.';
+                }
+                return {
+                    name: displayName,
+                    city: CITIES[i % CITIES.length],
+                    timestamp: order.approvedAt || order.createdAt
+                };
+            });
 
-        const CITIES = ['Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Semarang', 'Makassar', 'Palembang', 'Yogyakarta', 'Malang', 'Bali', 'Depok', 'Bekasi', 'Tangerang', 'Bogor'];
+            return { settings: map, recentOrders };
+        }, 60); // Cache 60 detik
 
-        const recentOrders = recentOrdersData.map((order, i) => {
-            const parts = order.name.trim().split(' ');
-            let displayName = parts[0];
-            if (parts.length > 1) {
-                displayName += ' ' + parts[1].charAt(0).toUpperCase() + '.';
-            }
-
-            return {
-                name: displayName,
-                city: CITIES[i % CITIES.length], // Pick consistent random-ish city based on index
-                timestamp: order.approvedAt || order.createdAt
-            };
-        });
-
-        const res = NextResponse.json({ settings: map, recentOrders });
+        const res = NextResponse.json(data);
         res.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
         return res;
     } catch (err) {
-        // Return empty settings/orders if DB is not available – page will use fallback values
         return NextResponse.json({ settings: {}, recentOrders: [] });
     }
 }

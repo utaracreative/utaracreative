@@ -1,7 +1,7 @@
 import { Plus_Jakarta_Sans, Nunito } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
-import { unstable_cache } from 'next/cache';
+import { memCache } from '@/lib/memCache';
 
 import dbConnect from '@/lib/db';
 import Settings from '@/lib/models/Settings';
@@ -52,9 +52,10 @@ export const viewport = {
 };
 
 
-// Cache pixelId selama 5 menit — data ini jarang berubah,
-// tidak perlu query MongoDB di setiap request halaman.
-const getPixelId = unstable_cache(
+// Cache pixelId 5 menit di memory — reliable di VPS/Docker standalone.
+// Jauh lebih cepat dari query MongoDB di setiap request.
+const getPixelId = () => memCache(
+    'pixel-id',
     async () => {
         try {
             await dbConnect();
@@ -64,8 +65,7 @@ const getPixelId = unstable_cache(
             return '';
         }
     },
-    ['pixel-id'],
-    { revalidate: 300 } // 5 menit
+    300 // 5 menit
 );
 
 export default async function RootLayout({ children }) {
