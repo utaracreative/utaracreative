@@ -3,7 +3,7 @@ import dbConnect from '@/lib/db';
 import Order from '@/lib/models/Order';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
-
+import { memCache } from '@/lib/memCache';
 export async function GET(request) {
     try {
         const cookieStore = cookies();
@@ -17,11 +17,15 @@ export async function GET(request) {
         const from = searchParams.get('from');
         const to = searchParams.get('to');
 
-        // STRICT WITA DATE LOGIC (+8 hours from UTC)
-        const nowUtc = new Date();
-        const nowWita = new Date(nowUtc.getTime() + (8 * 60 * 60 * 1000));
+        // Gunakan cache selama 30 detik untuk dashboard query
+        const cacheKey = `dashboard:${mode}:${from || ''}:${to || ''}`;
+        
+        const data = await memCache(cacheKey, async () => {
+            // STRICT WITA DATE LOGIC (+8 hours from UTC)
+            const nowUtc = new Date();
+            const nowWita = new Date(nowUtc.getTime() + (8 * 60 * 60 * 1000));
 
-        let startDate, endDate;
+            let startDate, endDate;
 
         if (mode === 'range' && from && to) {
             startDate = new Date(from + 'T00:00:00.000+08:00');
@@ -237,7 +241,7 @@ export async function GET(request) {
         // Recent 5 orders (all-time)
         const recent = await Order.find({}).sort({ createdAt: -1 }).limit(5).lean();
 
-        return NextResponse.json({
+        return {
             stats: {
                 total: totalCount, pending: pendingCount, approved: approvedCount, rejected: rejectedCount, revenue,
                 todayTotal, todayApproved, todayRevenue, yesterdayRevenue
@@ -247,7 +251,10 @@ export async function GET(request) {
             recent,
             sourceStats,
             bankStats,
-        });
+        };
+        }, 30 /* TTL 30 Seconds */);
+
+        return NextResponse.json(data);
     } catch (err) {
         console.error('[Dashboard API]', err);
         return NextResponse.json({ error: 'Server error' }, { status: 500 });
