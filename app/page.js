@@ -551,7 +551,7 @@ export default function HomePage() {
             {/* MODULES */}
             <section id="modules" className="reveal">
                 <div className="section-tag">Kurikulum</div>
-                <h2 className="section-title">6 Modul Praktikal yang<br />Langsung Bisa Kamu Eksekusi</h2>
+                <h2 className="section-title">5 Modul Praktikal yang<br />Langsung Bisa Kamu Eksekusi</h2>
                 <p className="section-sub">Bukan teori kosong. Semua materi langsung praktekin hari itu juga, hasilnya langsung keliatan.</p>
                 <div className="modules-grid">
                     {MODULES.map(m => (
@@ -770,14 +770,14 @@ export default function HomePage() {
 
                         <ul className="pricing-list">
                             {[
-                                '6 Modul Praktikal Konten AI + FB PRO',
+                                '5 Module Video Konten AI',
                                 'Panduan step-by-step dari nol sampai dapat dollar',
                                 'Akses Seumur Hidup + Update Materi Gratis',
                                 'The Ultimate AI Prompt Vault (Bonus #1)',
                                 'Viral Video Blueprint (Bonus #2)',
-                                'Elite Creator Circle Lifetime (Bonus #3)',
+                                <span key="vip">Elite Creator Circle Lifetime <strong style={{ color: '#e84118', background: '#ffeaa7', padding: '2px 6px', borderRadius: '4px', fontSize: '0.9em' }}>(VIP GRUP)</strong> (Bonus #3)</span>,
                                 'FB PRO Monetization Playbook (Bonus #4)',
-                            ].map(item => <li key={item}>{item}</li>)}
+                            ].map((item, i) => <li key={i}>{item}</li>)}
                         </ul>
 
                         <Link prefetch={false}
