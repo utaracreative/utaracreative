@@ -233,14 +233,25 @@ export default function AdminOrdersPage() {
                     <div className="admin-title">Orders</div>
                     <div className="admin-subtitle">Total {total} order</div>
                 </div>
-                <button
-                    onClick={handleExport}
-                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: 'linear-gradient(135deg, #20c997, #6bcb77)', color: '#fff', border: 'none', borderRadius: 100, fontWeight: 800, fontSize: '.85rem', cursor: 'pointer', boxShadow: '0 4px 0 #0f7a50, 0 6px 16px rgba(32,201,151,.3)', transition: 'transform .2s, box-shadow .2s', fontFamily: 'inherit' }}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 0 #0f7a50, 0 10px 24px rgba(32,201,151,.35)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 4px 0 #0f7a50, 0 6px 16px rgba(32,201,151,.3)'; }}
-                >
-                    📥 Export CSV
-                </button>
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <button
+                        onClick={fetchOrders}
+                        disabled={loading}
+                        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: '#fff', color: 'var(--clay-blue)', border: '2px solid rgba(0,0,0,.08)', borderRadius: 100, fontWeight: 800, fontSize: '.85rem', cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,.04)', transition: 'all .2s', fontFamily: 'inherit' }}
+                        onMouseEnter={e => { if(!loading) e.currentTarget.style.borderColor = 'var(--clay-blue)'; }}
+                        onMouseLeave={e => { if(!loading) e.currentTarget.style.borderColor = 'rgba(0,0,0,.08)'; }}
+                    >
+                        {loading ? '⏳ Loading...' : '🔄 Refresh Data'}
+                    </button>
+                    <button
+                        onClick={handleExport}
+                        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: 'linear-gradient(135deg, #20c997, #6bcb77)', color: '#fff', border: 'none', borderRadius: 100, fontWeight: 800, fontSize: '.85rem', cursor: 'pointer', boxShadow: '0 4px 0 #0f7a50, 0 6px 16px rgba(32,201,151,.3)', transition: 'transform .2s, box-shadow .2s', fontFamily: 'inherit' }}
+                        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 0 #0f7a50, 0 10px 24px rgba(32,201,151,.35)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 4px 0 #0f7a50, 0 6px 16px rgba(32,201,151,.3)'; }}
+                    >
+                        📥 Export CSV
+                    </button>
+                </div>
             </div>
 
             {/* Search Bar */}
