@@ -16,7 +16,8 @@ export async function GET(request) {
         const status = searchParams.get('status');
         const filter = status && status !== 'all' ? { status } : {};
 
-        const orders = await Order.find(filter).sort({ createdAt: -1 }).lean();
+        // Limit export up to 5000 latest orders to prevent Node.js Out of Memory on VPS
+        const orders = await Order.find(filter).sort({ createdAt: -1 }).limit(5000).lean();
 
         // Build CSV
         const header = ['No', 'Nama', 'Email', 'WhatsApp', 'Bank', 'No Rekening', 'a.n', 'Nominal', 'Kode Unik', 'Total Transfer', 'Status', 'Tanggal'].join(',');

@@ -33,25 +33,35 @@ export async function POST(request) {
             const sm = {};
             settingsArr.forEach(s => { sm[s.key] = s.value; });
 
-            for (const id of ids) {
+            const approvePromises = ids.map(async (id) => {
                 try {
                     const order = await Order.findById(id);
-                    if (!order) continue;
+                    if (!order) throw new Error('Not found');
                     order.status = 'approved';
                     order.approvedAt = new Date();
                     await order.save();
+                    
                     if (!order.emailSent) {
                         const r = await sendApprovalEmail({ order, productLink: sm['productLink'] });
                         if (r.success) { order.emailSent = true; await order.save(); }
                     }
+                    
                     if (!order.pixelEventFired) {
                         await firePurchaseEvent({ order, pixelId: sm['pixelId'], accessToken: sm['pixelAccessToken'], testEventCode: sm['pixelTestEventCode'] });
                         order.pixelEventFired = true;
                         await order.save();
                     }
-                    results.success++;
-                } catch { results.failed++; }
-            }
+                    return true;
+                } catch (e) {
+                    throw e;
+                }
+            });
+
+            const outcome = await Promise.allSettled(approvePromises);
+            outcome.forEach(res => {
+                if (res.status === 'fulfilled') results.success++;
+                else results.failed++;
+            });
         } else if (action === 'reject') {
             await Order.updateMany({ _id: { $in: ids } }, { status: 'rejected' });
             results.success = ids.length;
