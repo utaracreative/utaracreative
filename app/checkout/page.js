@@ -11,6 +11,7 @@ export default function CheckoutPage() {
     const [error, setError] = useState('');
     const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, namaKelas: 'Kelas AI Konten Viral + FB PRO' });
     const [utmSource, setUtmSource] = useState('organic');
+    const [pixelId, setPixelId] = useState('');
 
     useEffect(() => {
         // Smart source detection: auto-detect platform from URL params, referer, UA
@@ -57,6 +58,7 @@ export default function CheckoutPage() {
         fetch('/api/banks').then(r => r.json()).then(d => setBanks(d.banks || []));
         fetch('/api/public-settings').then(r => r.json()).then(d => {
             const s = d.settings || {};
+            setPixelId(s.pixelId || '');
             setPricing(prev => ({
                 hargaAsli: s.hargaAsli ? Number(s.hargaAsli) : prev.hargaAsli,
                 hargaPromo: s.hargaPromo ? Number(s.hargaPromo) : prev.hargaPromo,
@@ -74,6 +76,11 @@ export default function CheckoutPage() {
         if (typeof window !== 'undefined') {
             const checkFbq = setInterval(() => {
                 if (window.fbq) {
+                    const targetPixel = pixelId || '934401585753474';
+                    window.fbq('init', targetPixel, {
+                        em: form.email.toLowerCase().trim(),
+                        ph: form.phone.replace(/[^0-9]/g, '')
+                    });
                     window.fbq('track', 'InitiateCheckout');
                     clearInterval(checkFbq);
                 }
