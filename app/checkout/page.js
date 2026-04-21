@@ -76,11 +76,7 @@ export default function CheckoutPage() {
         if (typeof window !== 'undefined') {
             const checkFbq = setInterval(() => {
                 if (window.fbq) {
-                    const targetPixel = pixelId || '934401585753474';
-                    window.fbq('init', targetPixel, {
-                        em: form.email.toLowerCase().trim(),
-                        ph: form.phone.replace(/[^0-9]/g, '')
-                    });
+                    // Pixel sudah di-init oleh MetaPixel component, langsung track event
                     window.fbq('track', 'InitiateCheckout');
                     clearInterval(checkFbq);
                 }
