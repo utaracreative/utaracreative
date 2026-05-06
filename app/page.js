@@ -10,6 +10,8 @@ const SALE_POPUPS = [
     { name: 'Maya K.', city: 'Yogyakarta', time: '12 menit lalu' },
     { name: 'Budi S.', city: 'Medan', time: '18 menit lalu' },
     { name: 'Lina R.', city: 'Makassar', time: '23 menit lalu' },
+    { name: 'Dani W.', city: 'Palembang', time: '31 menit lalu' },
+    { name: 'Rini P.', city: 'Semarang', time: '45 menit lalu' },
 ];
 
 const DEFAULT_VIDEOS = [
@@ -21,18 +23,29 @@ const DEFAULT_VIDEOS = [
 const MODULES = [
     { num: '01', title: 'Blueprint "Dunia Konten" Jutaan View', desc: 'Bongkar tuntas rahasia di balik akun-akun faceless (tanpa wajah) yang rutin FYP. Bagaimana mereka memancing rasa penasaran dari 3 detik pertama dan tembus jutaan view.', color: 'mc-1', checks: ['Anatomy Video Jutaan View', 'Trik Hook Gaya "Dunia Konten"', 'Psikologi Penonton FB'] },
     { num: '02', title: 'Pabrik Script AI Auto-Viral', desc: 'Stop pusing cari ide! Cukup masukkan 1 kalimat, biarkan AI menyusun naskah lengkap, fakta unik, dan alur storytelling yang bikin penonton tidak bisa berhenti nonton.', color: 'mc-2', checks: ['Prompt Rahasia Storytelling', 'Cari Fakta Unik Auto-Viral', 'Gak Akan Kehabisan Ide'] },
-    { num: '03', title: 'Sulap Teks Jadi Video Sinematik', desc: 'Step-by-step mengubah naskah AI menjadi visual memukau dan voiceover realistis tanpa perlu rekam suara. Full otomatis menggunakan berbagai tools AI super canggih lewat HP/Laptop kamu.', color: 'mc-3', checks: ['AI Image & Video Generator', 'Voiceover Natural Alami', 'Editing Cepat Tapi Kelas Pro'] },
-    { num: '04', title: 'Algoritma FB PRO & Taktik Upload', desc: 'Video bagus percuma kalau salah upload. Pahami bocoran algoritma Facebook PRO terbaru agar videomu terus disebar & direkomendasikan algoritma secara agresif tanpa modal iklan.', color: 'mc-4', checks: ['Jam Upload Paling Efektif', 'Cara Manul Algoritma FB', 'Taktik Repurpose ke TikTok/IG'] },
-    { num: '05', title: 'Monetisasi: Keruk Dollar Tanpa Jualan', desc: 'Panduan pasti mengaktifkan In-Stream Ads. Ubah jutaan view tadi menjadi mesin penghasil dollar murni dari Iklan di video kamu. Tanpa jualan barang, tanpa afiliasi susah-susah.', color: 'mc-5', checks: ['Syarat Lolos Monetisasi FB', 'Trik Lolos Terkena Pelanggaran', 'Naikkan RPM (Bayaran) Dollar'] },
+    { num: '03', title: 'Sulap Teks Jadi Video Sinematik AI', desc: 'Step-by-step mengubah naskah AI menjadi visual memukau dan voiceover realistis tanpa perlu rekam suara. Full otomatis menggunakan berbagai tools AI super canggih lewat HP/Laptop kamu.', color: 'mc-3', checks: ['AI Image & Video Generator', 'Voiceover Natural Alami', 'Editing Cepat Tapi Kelas Pro'] },
+    { num: '04', title: 'Algoritma FB PRO & Taktik Upload', desc: 'Video bagus percuma kalau salah upload. Pahami bocoran algoritma Facebook PRO terbaru agar videomu terus disebar & direkomendasikan algoritma secara agresif tanpa modal iklan.', color: 'mc-4', checks: ['Jam Upload Paling Efektif', 'Cara Manipulasi Algoritma FB', 'Taktik Repurpose ke TikTok/IG'] },
+    { num: '05', title: 'Dollar dari Konten: FB PRO & Lebih', desc: 'Panduan lengkap semua jalur monetisasi: dari In-Stream Ads FB PRO, endorse brand, jasa pembuatan konten, hingga jual produk digital. Ubah skill konten jadi mesin penghasil uang.', color: 'mc-5', checks: ['Syarat Lolos Monetisasi FB PRO', 'Strategi Endorse & Brand Deal', 'Jasa Konten & Produk Digital'] },
     { num: '06', title: 'Setup Bank & Cairkan Ribuan Dollar', desc: 'Banyak yang nyangkut di tahap ini! Modul ini membimbing cara mulus menarik saldo dollar yang terkumpul langsung ke rekening BCA/Mandiri/bank lokal kamu tanpa drama pajak rumit.', color: 'mc-6', checks: ['Setup Pajak W-8BEN Benar', 'Link Payout ke Bank Lokal', 'Siap Gajian Dollar Bulanan'] },
 ];
 
+const MONETIZE_PATHS = [
+    { icon: '💰', title: 'FB PRO In-Stream Ads', desc: 'Monetisasi langsung dari iklan yang tayang di videomu. Jutaan view = ribuan dollar masuk otomatis setiap bulan.', color: '#1877F2' },
+    { icon: '🤝', title: 'Endorse & Brand Deal', desc: 'Brand bayar kamu untuk promosikan produk mereka lewat konten AI yang kamu buat. Makin besar reach, makin tinggi bayarannya.', color: '#ff9f43' },
+    { icon: '🎬', title: 'Jasa Pembuatan Konten', desc: 'UMKM & bisnis butuh konten viral tapi tidak tahu caranya. Kamu yang punya skill AI konten bisa charge jutaan per project.', color: '#6bcb77' },
+    { icon: '📖', title: 'Jual Produk Digital', desc: 'Ubah knowledge-mu jadi e-book, template, atau preset yang bisa dijual berulang kali tanpa modal produksi tambahan.', color: '#845ef7' },
+    { icon: '🎓', title: 'Jual Kelas & Mentoring', desc: 'Setelah punya portofolio konten viral, kamu bisa jual kelas atau sesi mentoring pribadi dengan harga premium.', color: '#ff6b9d' },
+    { icon: '🔗', title: 'Affiliate Marketing', desc: 'Rekomendasikan tools AI yang kamu pakai dan dapat komisi dari setiap penjualan. Passive income dari konten yang sudah dibuat.', color: '#38d9a9' },
+];
 
-const BONUS = [
-    { icon: '📋', title: 'The Ultimate AI Prompt Vault, 500+ sistem prompt rahasia copy-paste siap produksi', val: 'Rp 197.000', color: '#4d96ff' },
-    { icon: '🎬', title: 'Viral Video Blueprint, Struktur hook & script pemancing atensi jutaan view', val: 'Rp 150.000', color: '#ff6b9d' },
-    { icon: '💬', title: 'Elite Creator Circle, Akses seumur hidup komunitas premium + sesi tanya jawab', val: 'Rp 300.000', color: '#6bcb77' },
-    { icon: '📖', title: 'FB PRO Monetization Playbook, Peta jalan rahasia cairkan dollar pertama', val: 'Rp 127.000', color: '#c77dff' },
+
+const WHAT_YOU_GET = [
+    { icon: '🎥', title: 'Video Modul Akses Lifetime', desc: 'Belajar kapan saja, di mana saja. Materi berbentuk VIDEO yang selalu diperbarui jika ada update strategi atau tools terbaru — tanpa biaya tambahan.', val: 'Rp 497.000', color: '#4d96ff', badge: 'ALWAYS UPDATED' },
+    { icon: '📖', title: 'Materi Book Eksklusif', desc: 'Buku digital lengkap membahas: cara konten cepat viral, membangun personal brand, hingga strategi menghasilkan uang dari konten secara konsisten.', val: 'Rp 197.000', color: '#ff9f43', badge: 'BONUS' },
+    { icon: '👑', title: 'Grup VIP Diskusi Lifetime', desc: 'Akses seumur hidup ke grup eksklusif member Dunia Konten. Diskusi strategi, tanya jawab langsung dengan mentor, dan update informasi terbaru seputar konten & monetisasi.', val: 'Rp 300.000', color: '#c77dff', badge: 'VIP LIFETIME' },
+    { icon: '📋', title: 'AI Prompt Vault 500+', desc: '500+ sistem prompt rahasia yang sudah terbukti menghasilkan konten viral. Copy-paste langsung, tidak perlu pusing mikir dari nol.', val: 'Rp 197.000', color: '#6bcb77', badge: 'BONUS' },
+    { icon: '🎬', title: 'Viral Video Blueprint', desc: 'Panduan struktur hook & script yang telah menghasilkan jutaan view. Template siap pakai untuk setiap jenis konten faceless.', val: 'Rp 150.000', color: '#ff6b9d', badge: 'BONUS' },
+    { icon: '💰', title: 'FB PRO Monetization Playbook', desc: 'Peta jalan lengkap dari setup hingga cairkan dollar pertama ke rekening lokal kamu. Termasuk cara hindari pelanggaran & optimalkan RPM.', val: 'Rp 127.000', color: '#38d9a9', badge: 'BONUS' },
 ];
 
 
@@ -46,13 +59,15 @@ const TESTIMONIALS = [
 ];
 
 const FAQS = [
-    { q: 'Saya benar-benar pemula, belum pernah edit video sama sekali , bisa ikut?', a: 'Justru ini dirancang untuk kamu yang dari nol. Semua tools yang diajarkan bisa dipakai tanpa pengalaman editing apapun. Peserta kami yang paling cepat hasilnya justru yang mulai dari nol , karena tidak ada kebiasaan lama yang harus diubah.' },
-    { q: 'Platform apa saja yang diajarkan?', a: 'FB PRO (monetisasi dollar), TikTok, Instagram Reels, dan YouTube Shorts. Plus strategi repurpose agar satu konten bisa kamu sebarkan ke semua platform sekaligus , hemat waktu, hasil maksimal.' },
-    { q: 'Berapa lama saya bisa akses materinya?', a: 'Seumur hidup. Dan setiap kali ada update strategi atau tools baru yang kami tambahkan, kamu dapat aksesnya gratis. Ini bukan langganan bulanan , bayar sekali, punya selamanya.' },
-    { q: 'Bagaimana cara daftar dan bayarnya?', a: 'Klik tombol daftar, isi data, pilih metode bayar (transfer bank atau QRIS). Setelah konfirmasi transfer, akses langsung dikirim ke emailmu. Prosesnya 5 menit.' },
-    { q: 'Berapa lama setelah bayar saya dapat aksesnya?', a: 'Rata-rata kurang dari 2 jam. Maksimal 1x24 jam di hari kerja. Kami verifikasi cepat , kamu tidak akan dibiarkan waiting lama.' },
-    { q: 'Ada garansinya? Bagaimana kalau tidak cocok?', a: 'Ada garansi uang kembali dengan syarat dan ketentuan berlaku.' },
-    { q: 'Apakah beneran bisa dapat dollar dari Indonesia?', a: 'Ya, bisa. Di Modul 6 kita bahas langkah demi langkah cara daftar Facebook PRO dari Indonesia, syarat minimum yang sering disalahpahami, dan cara menarik dollar ke rekening lokal. Sudah banyak alumni kami yang membuktikan ini.' },
+    { q: 'Saya benar-benar pemula, belum pernah edit video sama sekali — bisa ikut?', a: 'Justru ini dirancang untuk kamu yang dari nol. Semua tools yang diajarkan bisa dipakai tanpa pengalaman editing apapun. Materi VIDEO modul disampaikan step-by-step dengan sangat jelas. Peserta yang paling cepat hasilnya justru yang mulai dari nol — karena tidak ada kebiasaan lama yang harus diubah.' },
+    { q: 'Apa itu Grup VIP dan apa bedanya dengan kelas biasa?', a: 'Grup VIP adalah komunitas eksklusif khusus member Dunia Konten yang bisa kamu akses seumur hidup. Di sana kamu bisa diskusi strategi, tanya jawab langsung dengan mentor, dapat update info tools & algoritma terbaru, dan terhubung dengan sesama kreator. Ini bukan grup biasa — aktif dan dimoderasi langsung oleh tim kami.' },
+    { q: 'Apa saja platform monetisasi yang diajarkan?', a: 'Lengkap! FB PRO (In-Stream Ads untuk dapat dollar), strategi endorse & brand deal, jasa pembuatan konten untuk UMKM/bisnis, jualan produk digital, hingga affiliate marketing dari tools AI yang kamu pakai. Satu skill konten AI bisa jadi banyak sumber income.' },
+    { q: 'Kenapa sistemnya pakai VIDEO modul, bukan live class?', a: 'VIDEO modul jauh lebih fleksibel — kamu bisa belajar kapan saja, diulang berkali-kali, dan tidak perlu hadir di jam tertentu. Dan yang terpenting: setiap kali ada update materi atau tools baru, video langsung diperbarui dan kamu dapat aksesnya gratis tanpa bayar lagi.' },
+    { q: 'Berapa lama saya bisa akses materinya?', a: 'Seumur hidup. Bayar sekali, akses selamanya — termasuk semua update materi yang akan terus ditambahkan. Bukan langganan, bukan paket tahunan.' },
+    { q: 'Bagaimana cara daftar dan bayarnya?', a: 'Klik tombol daftar, isi data, pilih metode bayar (transfer bank atau QRIS). Setelah konfirmasi transfer, akses langsung dikirim ke emailmu. Prosesnya sekitar 5 menit.' },
+    { q: 'Berapa lama setelah bayar saya dapat aksesnya?', a: 'Rata-rata kurang dari 2 jam. Maksimal 1x24 jam di hari kerja. Kami verifikasi cepat — kamu tidak akan dibiarkan menunggu lama.' },
+    { q: 'Apakah beneran bisa dapat dollar dari Indonesia?', a: 'Ya, bisa. Di Modul 6 kita bahas langkah demi langkah cara daftar Facebook PRO dari Indonesia, syarat minimum yang sering disalahpahami, dan cara menarik dollar ke rekening lokal. Sudah banyak alumni kami yang membuktikan — cek saja #duniakontenmember di Instagram.' },
+    { q: 'Ada garansinya?', a: 'Ada garansi uang kembali dengan syarat dan ketentuan berlaku.' },
 ];
 
 const PLATFORMS = [
@@ -87,7 +102,7 @@ export default function HomePage() {
     const [statsVisible, setStatsVisible] = useState(false);
     const [customVideos, setCustomVideos] = useState(['', '', '']);
     const [customThumbs, setCustomThumbs] = useState(['', '', '']);
-    const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 23, seatTotal: 50, namaKelas: 'Kelas AI Konten Viral + FB PRO', badgeText: '🔥 Harga Perdana , Hemat 80%', waAdmin: '6281234567890' });
+    const [pricing, setPricing] = useState({ hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 19, seatTotal: 100, namaKelas: 'Kelas Dunia Konten Batch 5', badgeText: '🔥 Batch 5 — Hemat 80%', waAdmin: '6281234567890' });
     const [testiIndex, setTestiIndex] = useState(0);
     const [initialPopups, setInitialPopups] = useState([]);
     const [loadVidIframe, setLoadVidIframe] = useState({});
@@ -285,17 +300,17 @@ export default function HomePage() {
 
                 <div className="hero-badge" style={{ position: 'relative', zIndex: 1 }}>
                     <span className="hero-badge-dot" />
-                    Batch 1 , Tersisa <strong style={{ color: '#9b2020' }}>&nbsp;{pricing.seatTersisa} Seat&nbsp;</strong>
+                    🔥 Batch 5 · Tersisa <strong style={{ color: '#9b2020' }}>&nbsp;{pricing.seatTersisa} dari {pricing.seatTotal} Seat&nbsp;</strong>
                 </div>
 
                 <h1 className="clay-headline" style={{ position: 'relative', zIndex: 1, lineHeight: 1.15, marginBottom: '24px' }}>
-                    Stop Bikin Konten Capek-Capek!<br />
-                    Biar <strong>AI</strong> yang Kerja, Kamu yang Tarik<br />
-                    <span className="text-gradient-primary">Dollar dari FB PRO</span>
+                    Satu Skill AI yang Bikin<br />
+                    Kontenmu <strong>Jutaan View</strong> dan<br />
+                    <span className="text-gradient-primary">Hasilkan Uang Nyata</span>
                 </h1>
 
                 <p className="hero-sub" style={{ position: 'relative', zIndex: 1 }}>
-                    Produksi 30 video berkualitas studio dalam 1 jam hanya dari HP. Saatnya kreator pintar yang menguasai AI menang algoritma.
+                    Bergabung bersama <strong>1.000+ member</strong> yang sudah membuktikan. Pelajari cara produksi konten viral dengan AI, monetisasi dari FB PRO, endorse, hingga jasa konten — hanya dari HP kamu.
                 </p>
 
                 <div className="hero-btns" style={{ position: 'relative', zIndex: 1 }}>
@@ -306,10 +321,10 @@ export default function HomePage() {
                 {/* Stats */}
                 <div className="stats" ref={statsRef} style={{ position: 'relative', zIndex: 1 }}>
                     {[
-                        { num: 500, suffix: '+', label: 'Alumni Puas' },
+                        { num: 1000, suffix: '+', label: 'Member Aktif' },
                         { num: 100, suffix: 'M+', label: 'Total View Alumni' },
                         { num: 4.9, suffix: ' ⭐', label: 'Rating Kelas', isFloat: true },
-                        { num: 1200, prefix: '$', label: 'Avg Penghasilan/Bulan' },
+                        { num: 1200, prefix: '$', label: 'Avg Income/Bulan' },
                     ].map(s => (
                         <StatCard key={s.label} {...s} started={statsVisible} />
                     ))}
@@ -328,6 +343,14 @@ export default function HomePage() {
                 </div>
             </section>
 
+            {/* SOCIAL PROOF STRIP */}
+            <div className="social-proof-strip">
+                <div className="sp-strip-inner">
+                    {['🔥 Batch 5 Dibuka!','⭐ 1.000+ Member Aktif','💰 100M+ Total View','📸 Cek Buktinya di Instagram','#duniakontenmember','🎯 Rating 4.9/5','🚀 Video Modul Selalu Update','👑 Grup VIP Lifetime','🤝 Endorse · Jasa Konten · FB PRO','🔥 Batch 5 Dibuka!','⭐ 1.000+ Member Aktif','💰 100M+ Total View','📸 Cek Buktinya di Instagram','#duniakontenmember','🎯 Rating 4.9/5','🚀 Video Modul Selalu Update','👑 Grup VIP Lifetime','🤝 Endorse · Jasa Konten · FB PRO'].map((t, i) => (
+                        <span key={i} className="sp-item">{t}</span>
+                    ))}
+                </div>
+            </div>
 
             <div className="divider" />
 
@@ -338,10 +361,10 @@ export default function HomePage() {
                 <p className="section-sub" style={{ margin: '0 auto 12px' }}>Kalau kamu pernah ngalamin salah satu ini, kamu di tempat yang tepat.</p>
                 <div className="problems-grid">
                     {[
-                        { title: '😩 Upload Terus, View Segitu-segitu Aja', desc: 'Rajin posting, ikutin tren, pakai hashtag , tapi viewnya nyangkut di 200-300. Rasanya kayak teriak di ruang kosong.' },
-                        { title: '⏳ Satu Konten Makan Seharian', desc: 'Nulis script, cari footage, edit, caption, upload , habis waktu, habis tenaga. Dan hasilnya? Biasa aja. Capek tapi nggak maju.' },
+                        { title: '😩 Upload Terus, View Segitu-segitu Aja', desc: 'Rajin posting, ikutin tren, pakai hashtag, tapi viewnya nyangkut di 200-300. Rasanya kayak teriak di ruang kosong.' },
+                        { title: '⏳ Satu Konten Makan Seharian', desc: 'Nulis script, cari footage, edit, caption, upload — habis waktu, habis tenaga. Dan hasilnya? Biasa aja. Capek tapi nggak maju.' },
                         { title: '🤦 Buka HP, Nggak Tahu Mau Posting Apa', desc: 'Scroll FYP berjam-jam nyari inspirasi, akhirnya nggak jadi posting. Konsistensi jadi mimpi. Follower nggak tumbuh.' },
-                        { title: '💸 Punya Follower Tapi Rekening Kosong', desc: 'Sudah ribuan follower tapi tidak ada yang masuk ke dompet. Orang lain udah narik dollar dari FB PRO, kamu masih bingung mulai dari mana.' },
+                        { title: '💸 Punya Follower Tapi Rekening Kosong', desc: 'Sudah ribuan follower tapi tidak ada yang masuk ke dompet. Orang lain udah narik dollar, kamu masih bingung mulai dari mana.' },
                     ].map(p => (
                         <div key={p.title} className="problem-card clay-card">
                             <div className="problem-title">{p.title}</div>
@@ -354,7 +377,7 @@ export default function HomePage() {
                         Setiap hari tanpa strategi yang benar = uang yang kamu tinggalkan di meja.
                     </p>
                     <p style={{ color: '#9a6020', fontSize: '.93rem', lineHeight: 1.65 }}>
-                        Kreator lain yang dulu levelnya sama denganmu,sekarang udah narik <strong>ribuan dollar dari FB PRO</strong> tiap bulan. Bedanya cuma satu: mereka tahu formula yang tepat. Dan kamu bisa pelajari itu hari ini, hanya dengan <strong>Rp 99.000</strong>.
+                        Kreator lain yang dulu levelnya sama denganmu, sekarang udah narik <strong>ribuan dollar dari FB PRO</strong>, dapat job endorse, dan terima order jasa konten tiap bulan. Bedanya cuma satu: mereka tahu formula yang tepat. Cek sendiri di Instagram: <strong>#duniakontenmember</strong> — dan kamu bisa belajar itu hari ini, hanya <strong>Rp 99.000</strong>.
                     </p>
                 </div>
             </section>
@@ -550,9 +573,15 @@ export default function HomePage() {
 
             {/* MODULES */}
             <section id="modules" className="reveal">
-                <div className="section-tag">Kurikulum</div>
-                <h2 className="section-title">5 Modul Praktikal yang<br />Langsung Bisa Kamu Eksekusi</h2>
-                <p className="section-sub">Bukan teori kosong. Semua materi langsung praktekin hari itu juga, hasilnya langsung keliatan.</p>
+                <div className="section-tag">Kurikulum Lengkap</div>
+                <h2 className="section-title">6 Modul VIDEO yang<br />Langsung Bisa Kamu Eksekusi</h2>
+                <p className="section-sub">Sistem belajar berbasis <strong>video modul</strong> — fleksibel, bisa diulang kapan saja, dan selalu diperbarui jika ada strategi atau tools baru. Bukan teori kosong.</p>
+                <div className="video-module-badge-wrap">
+                    <span className="video-module-badge">🎥 Video Modul</span>
+                    <span className="video-module-badge">♾️ Akses Lifetime</span>
+                    <span className="video-module-badge">🔄 Selalu Update</span>
+                    <span className="video-module-badge">📱 Bisa Lewat HP</span>
+                </div>
                 <div className="modules-grid">
                     {MODULES.map(m => (
                         <div key={m.num} className={`module-card ${m.color}`}>
@@ -596,18 +625,21 @@ export default function HomePage() {
 
             <div className="divider" />
 
-            {/* BONUS */}
+            {/* WHAT YOU GET */}
             <section className="reveal">
-                <div className="section-tag">Bonus Eksklusif</div>
-                <h2 className="section-title">Kamu Dapat Ini Semua<br />Tanpa Biaya Tambahan</h2>
-                <p className="section-sub">Total nilai bonus lebih dari <strong style={{ color: '#c06000' }}>Rp 871.000</strong>. <strong style={{ color: '#00b894', fontWeight: 900, fontSize: '1.2em' }}>SEMUA GRATIS</strong> kalau daftar sekarang.</p>
-                <div className="bonus-grid">
-                    {BONUS.map(b => (
-                        <div key={b.title} className="bonus-card" style={{ '--bc': b.color }}>
-                            <div className="bonus-title">{b.title}</div>
-                            <div className="bonus-val">
-                                <span style={{ textDecoration: 'line-through', opacity: 0.7, marginRight: 8, fontWeight: 500 }}>Senilai {b.val}</span>
-                                <span style={{ color: '#00b894', fontWeight: 900, fontSize: '1.05em' }}>GRATIS</span>
+                <div className="section-tag">Yang Kamu Dapat</div>
+                <h2 className="section-title">Semua yang Kamu Butuhkan<br />Ada di Sini — Bayar Sekali</h2>
+                <p className="section-sub">Total nilai lebih dari <strong style={{ color: '#c06000' }}>Rp 1.468.000</strong>. Semua kamu dapatkan dengan <strong style={{ color: '#00b894', fontWeight: 900 }}>harga Rp 99.000</strong> saja.</p>
+                <div className="wyg-grid">
+                    {WHAT_YOU_GET.map(w => (
+                        <div key={w.title} className="wyg-card" style={{ '--wyg-color': w.color }}>
+                            <div className="wyg-badge">{w.badge}</div>
+                            <div className="wyg-icon">{w.icon}</div>
+                            <div className="wyg-title">{w.title}</div>
+                            <div className="wyg-desc">{w.desc}</div>
+                            <div className="wyg-val">
+                                <span style={{ textDecoration: 'line-through', opacity: 0.6, marginRight: 6, fontSize: '.78rem' }}>Senilai {w.val}</span>
+                                <span style={{ color: '#00b894', fontWeight: 900 }}>GRATIS</span>
                             </div>
                         </div>
                     ))}
@@ -616,7 +648,60 @@ export default function HomePage() {
 
             <div className="divider" />
 
-            {/* EARNINGS PROOF */}
+            {/* VIP GROUP SPOTLIGHT */}
+            <section className="reveal vip-section">
+                <div className="vip-inner">
+                    <div className="vip-left">
+                        <div className="section-tag" style={{ background: 'rgba(199,125,255,0.15)', border: '1.5px solid rgba(199,125,255,0.4)', color: '#c77dff' }}>Eksklusif Member</div>
+                        <h2 className="section-title" style={{ color: '#fff' }}>Grup VIP Diskusi<br /><span style={{ color: '#c77dff' }}>Lifetime Access</span></h2>
+                        <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '.97rem', lineHeight: 1.75, marginBottom: 28 }}>
+                            Setelah join, kamu langsung masuk ke <strong style={{ color: '#fff' }}>komunitas eksklusif member Dunia Konten</strong>. Bukan grup biasa — aktif setiap hari dengan diskusi strategi, update algoritma terbaru, dan tanya jawab langsung bersama mentor.
+                        </p>
+                        <div className="vip-features">
+                            {['💬 Diskusi Strategi Konten Setiap Hari','🔔 Update Algoritma & Tools Terbaru','🎯 Tanya Jawab Langsung dengan Mentor','🤝 Networking dengan 1.000+ Member Aktif','♾️ Akses Seumur Hidup, Tidak Ada Biaya Tambahan'].map(f => (
+                                <div key={f} className="vip-feature-item">{f}</div>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="vip-right">
+                        <div className="vip-mockup">
+                            <div className="vip-mockup-header">
+                                <span className="vip-mockup-dot" style={{ background: '#ff5f57' }} />
+                                <span className="vip-mockup-dot" style={{ background: '#febc2e' }} />
+                                <span className="vip-mockup-dot" style={{ background: '#28c840' }} />
+                                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '.75rem', marginLeft: 8 }}>Grup VIP Dunia Konten</span>
+                            </div>
+                            {[{ from: 'Mentor', msg: 'Update: algoritma FB baru lebih favor video 60 detik ke atas. Coba format ini minggu ini 🚀', time: '09:14', isMe: false },{ from: 'Andi P.', msg: 'Mantap kak! Langsung coba, views naik 3x dalam 2 hari 🔥', time: '09:21', isMe: false },{ from: 'Kamu', msg: 'Gue juga baru upload pake format baru, masih nunggu hasilnya nih', time: '09:35', isMe: true },{ from: 'Mentor', msg: 'Sabar, biasanya algoritma butuh 24-48 jam index. Share hasilnya ya! 💪', time: '09:40', isMe: false }].map((m, i) => (
+                                <div key={i} className={`vip-msg ${m.isMe ? 'vip-msg-me' : ''}`}>
+                                    {!m.isMe && <div className="vip-msg-from">{m.from}</div>}
+                                    <div className="vip-msg-bubble">{m.msg}</div>
+                                    <div className="vip-msg-time">{m.time}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div className="divider" />
+
+            {/* MONETISASI PATHS */}
+            <section className="reveal" style={{ textAlign: 'center' }}>
+                <div className="section-tag">Cara Menghasilkan Uang</div>
+                <h2 className="section-title">6 Jalur Monetisasi<br />dari Satu Skill Konten AI</h2>
+                <p className="section-sub" style={{ margin: '0 auto 36px' }}>Kamu tidak cuma belajar bikin konten — kamu belajar mengubah skill itu menjadi <strong>banyak sumber income</strong> yang bisa jalan bersamaan.</p>
+                <div className="monetize-grid">
+                    {MONETIZE_PATHS.map(m => (
+                        <div key={m.title} className="monetize-card" style={{ '--mc-accent': m.color }}>
+                            <div className="monetize-icon">{m.icon}</div>
+                            <div className="monetize-title">{m.title}</div>
+                            <div className="monetize-desc">{m.desc}</div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <div className="divider" />
             <section className="reveal" style={{ textAlign: 'center' }}>
                 <div className="section-tag">Bukti Nyata</div>
                 <h2 className="section-title">Ini Dollar yang<br />Masuk ke Rekening Kami</h2>
@@ -748,7 +833,7 @@ export default function HomePage() {
             <section id="pricing" className="reveal" style={{ textAlign: 'center' }}>
                 <div className="section-tag">Investasi</div>
                 <h2 className="section-title">Harga Segelas Kopi→ Penghasilan<br />Dollar Seumur Hidup</h2>
-                <p className="section-sub" style={{ margin: '0 auto 32px' }}>Harga perdana {fmtRp(pricing.hargaPromo)} , naik ke {fmtRp(pricing.hargaAsli)} setelah {pricing.seatTotal} pendaftar pertama habis.</p>
+                <p className="section-sub" style={{ margin: '0 auto 32px' }}>Harga perdana <strong>{fmtRp(pricing.hargaPromo)}</strong> — naik ke {fmtRp(pricing.hargaAsli)} setelah <strong>semua seat Batch 5 habis</strong>.</p>
 
                 {/* Countdown — isolated component, no re-render to parent */}
                 <CountdownTimer />
@@ -770,12 +855,13 @@ export default function HomePage() {
 
                         <ul className="pricing-list">
                             {[
-                                '5 Module Video Konten AI',
+                                '6 Modul VIDEO Konten AI (Lifetime + Selalu Update)',
                                 'Panduan step-by-step dari nol sampai dapat dollar',
-                                'Akses Seumur Hidup + Update Materi Gratis',
-                                'The Ultimate AI Prompt Vault (Bonus #1)',
+                                'Akses Seumur Hidup — Tidak Ada Biaya Tambahan',
+                                'Materi Book Eksklusif (Viral, Personal Brand, Monetisasi)',
+                                'AI Prompt Vault 500+ (Bonus #1)',
                                 'Viral Video Blueprint (Bonus #2)',
-                                <span key="vip">Elite Creator Circle Lifetime <strong style={{ color: '#e84118', background: '#ffeaa7', padding: '2px 6px', borderRadius: '4px', fontSize: '0.9em' }}>(VIP GRUP)</strong> (Bonus #3)</span>,
+                                <span key="vip">Grup VIP Diskusi Lifetime <strong style={{ color: '#e84118', background: '#ffeaa7', padding: '2px 6px', borderRadius: '4px', fontSize: '0.9em' }}>👑 VIP</strong> (Bonus #3)</span>,
                                 'FB PRO Monetization Playbook (Bonus #4)',
                             ].map((item, i) => <li key={i}>{item}</li>)}
                         </ul>
@@ -791,6 +877,19 @@ export default function HomePage() {
 
                         <p className="guarantee">Garansi uang kembali dengan syarat dan ketentuan berlaku</p>
                     </div>
+                </div>
+            </section>
+
+            <div className="divider" />
+
+            {/* INSTAGRAM SOCIAL PROOF CTA */}
+            <section className="reveal ig-cta-section">
+                <div className="ig-cta-inner">
+                    <div className="ig-cta-icon">📸</div>
+                    <h3 className="ig-cta-title">Masih Ragu? Lihat Sendiri<br />Buktinya di Instagram</h3>
+                    <p className="ig-cta-sub">Lebih dari 1.000 member sudah membuktikan hasilnya. Kamu bisa cek testimonial asli, screenshot view jutaan, dan hasil dollar mereka langsung di Instagram.</p>
+                    <div className="ig-cta-hashtag">#duniakontenmember</div>
+                    <p style={{ fontSize: '.83rem', color: 'rgba(255,255,255,0.65)', marginTop: 10 }}>Ketik hashtag di atas di kolom pencarian Instagram 👆</p>
                 </div>
             </section>
 
@@ -816,16 +915,16 @@ export default function HomePage() {
             {/* FINAL CTA */}
             <section className="final-cta reveal">
                 <div className="final-cta-particles"></div>
-                <h2>Satu Keputusan Kecil yang<br />Bisa Ubah Income-mu Selamanya</h2>
-                <p>Harga Rp 99.000 ini tidak akan bertahan lama. Setelah 50 seat habis, harga naik ke Rp 497.000. Ambil sekarang, mulai produksi konten AI-mu hari ini.</p>
+                <h2>Batch 5 Hampir Penuh.<br />Ambil Seat-mu Sekarang.</h2>
+                <p>Tersisa <strong>{pricing.seatTersisa} dari {pricing.seatTotal} seat</strong> di Batch 5. Setelah penuh, harga naik ke {fmtRp(pricing.hargaAsli)}. Mulai perjalananmu hari ini dengan Rp 99.000.</p>
                 <Link prefetch={false}
                     href="/checkout"
                     className="btn-clay btn-primary btn-pulse"
                     style={{ display: 'inline-flex', fontSize: '1.1rem', padding: '18px 44px' }}>
-                    Ya, Saya Mau Mulai Sekarang →
+                    Ya, Saya Mau Join Sekarang →
                 </Link>
                 <p style={{ marginTop: 16, fontSize: '.82rem', color: '#aaaacc' }}>
-                    Garansi uang kembali (S&K berlaku) &nbsp;·&nbsp; Pembayaran aman
+                    Garansi uang kembali (S&K berlaku)&nbsp;·&nbsp; Pembayaran aman &nbsp;·&nbsp; Akses lifetime
                 </p>
             </section>
 

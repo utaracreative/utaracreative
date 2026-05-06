@@ -3589,3 +3589,392 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================
+   SOCIAL PROOF STRIP — marquee ticker
+   ============================================ */
+.social-proof-strip {
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 100%);
+  padding: 13px 0;
+  position: relative;
+  border-top: 1.5px solid rgba(199, 125, 255, .18);
+  border-bottom: 1.5px solid rgba(199, 125, 255, .18);
+}
+
+.sp-strip-inner {
+  display: flex;
+  gap: 0;
+  white-space: nowrap;
+  animation: spMarquee 30s linear infinite;
+  width: max-content;
+}
+
+.sp-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 28px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: .03em;
+  position: relative;
+}
+
+.sp-item::after {
+  content: '·';
+  position: absolute;
+  right: 0;
+  color: rgba(199, 125, 255, .5);
+  font-size: 1.2rem;
+}
+
+@keyframes spMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ============================================
+   VIDEO MODULE BADGES
+   ============================================ */
+.video-module-badge-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 24px;
+}
+
+.video-module-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #1a1a2e, #2d1b4e);
+  color: #c77dff;
+  border: 1.5px solid rgba(199, 125, 255, .3);
+  border-radius: 100px;
+  padding: 7px 16px;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  box-shadow: 0 2px 8px rgba(199, 125, 255, .12);
+}
+
+/* ============================================
+   WHAT YOU GET CARDS
+   ============================================ */
+.wyg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.wyg-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  border: 2px solid rgba(0, 0, 0, .05);
+  padding: 26px 22px;
+  position: relative;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .07), 0 10px 24px rgba(0, 0, 0, .07);
+  transition: transform .25s, box-shadow .25s;
+  overflow: hidden;
+}
+
+.wyg-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--wyg-color, #ff9f43);
+}
+
+.wyg-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .07), 0 20px 40px rgba(0, 0, 0, .1);
+}
+
+.wyg-badge {
+  display: inline-block;
+  background: var(--wyg-color, #ff9f43);
+  color: #fff;
+  font-size: .65rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.12);
+}
+
+.wyg-icon {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+
+.wyg-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.wyg-desc {
+  font-size: .85rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.wyg-val {
+  font-size: .82rem;
+}
+
+/* ============================================
+   VIP GROUP SECTION
+   ============================================ */
+.vip-section {
+  background: linear-gradient(135deg, #0f0c29 0%, #1a0a3d 50%, #0f0c29 100%);
+  border-radius: var(--radius-lg);
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  overflow: hidden;
+  border: 1px solid rgba(199, 125, 255, .2);
+  box-shadow: 0 20px 60px rgba(199, 125, 255, .12);
+}
+
+.vip-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  padding: 60px 5%;
+}
+
+.vip-left .section-tag {
+  margin-bottom: 18px;
+}
+
+.vip-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vip-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: rgba(255, 255, 255, .8);
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.vip-mockup {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 18px;
+  padding: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.vip-mockup-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.vip-mockup-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.vip-msg {
+  margin-bottom: 14px;
+}
+
+.vip-msg-from {
+  font-size: .68rem;
+  font-weight: 800;
+  color: #c77dff;
+  margin-bottom: 4px;
+}
+
+.vip-msg-bubble {
+  background: rgba(255, 255, 255, .08);
+  border-radius: 12px 12px 12px 0;
+  padding: 10px 14px;
+  font-size: .82rem;
+  color: rgba(255,255,255,.9);
+  line-height: 1.55;
+  display: inline-block;
+  max-width: 92%;
+}
+
+.vip-msg-me .vip-msg-bubble {
+  background: rgba(199, 125, 255, .2);
+  border-radius: 12px 12px 0 12px;
+  margin-left: auto;
+  display: block;
+  text-align: right;
+}
+
+.vip-msg-time {
+  font-size: .63rem;
+  color: rgba(255,255,255,.35);
+  margin-top: 3px;
+}
+
+.vip-msg-me .vip-msg-time {
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .vip-inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 40px 6%;
+  }
+}
+
+/* ============================================
+   MONETISASI PATHS
+   ============================================ */
+.monetize-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 16px;
+  margin-top: 36px;
+  text-align: left;
+}
+
+.monetize-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  border: 2px solid rgba(0,0,0,.05);
+  padding: 26px 22px;
+  box-shadow: 0 5px 0 rgba(0,0,0,.07), 0 10px 24px rgba(0,0,0,.06);
+  transition: transform .25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.monetize-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mc-accent, #ff9f43);
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+}
+
+.monetize-card:hover {
+  transform: translateY(-5px);
+}
+
+.monetize-card:hover::after {
+  opacity: .04;
+}
+
+.monetize-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  line-height: 1;
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--mc-accent, #ff9f43) 12%, transparent);
+  border-radius: 14px;
+}
+
+.monetize-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 1.02rem;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.monetize-desc {
+  font-size: .85rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* ============================================
+   INSTAGRAM CTA SECTION
+   ============================================ */
+.ig-cta-section {
+  background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-shadow: 0 16px 60px rgba(131, 58, 180, .25);
+}
+
+.ig-cta-inner {
+  text-align: center;
+  padding: 64px 6%;
+}
+
+.ig-cta-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  display: block;
+  animation: floatUp 3s ease-in-out infinite;
+}
+
+.ig-cta-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.25;
+  margin-bottom: 16px;
+}
+
+.ig-cta-sub {
+  color: rgba(255,255,255,.85);
+  font-size: .97rem;
+  line-height: 1.75;
+  max-width: 520px;
+  margin: 0 auto 24px;
+}
+
+.ig-cta-hashtag {
+  display: inline-block;
+  background: rgba(255,255,255,.15);
+  border: 2px solid rgba(255,255,255,.35);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  padding: 14px 36px;
+  border-radius: 100px;
+  letter-spacing: .02em;
+  cursor: default;
+  transition: transform .2s, background .2s;
+}
+
+.ig-cta-hashtag:hover {
+  transform: scale(1.04);
+  background: rgba(255,255,255,.22);
+}
