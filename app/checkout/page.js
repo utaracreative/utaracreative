@@ -89,6 +89,22 @@ export default function CheckoutPage() {
             setError('Semua field harus diisi.');
             return;
         }
+        // Validasi format email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(form.email)) {
+            setError('Format email tidak valid. Pastikan alamat email kamu benar ya, karena akses kelas dikirim ke email ini.');
+            return;
+        }
+        // Validasi panjang minimum nomor WhatsApp
+        if (form.phone.replace(/\D/g, '').length < 10) {
+            setError('Nomor WhatsApp terlalu pendek. Pastikan nomor dimasukkan dengan benar (minimal 10 digit).');
+            return;
+        }
+        // Validasi nama minimal 2 kata atau 3 karakter
+        if (form.name.trim().length < 3) {
+            setError('Nama terlalu pendek. Masukkan nama lengkap kamu.');
+            return;
+        }
         setLoading(true);
         try {
             const res = await fetch('/api/orders', {

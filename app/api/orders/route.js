@@ -15,7 +15,7 @@ export async function POST(request) {
     try {
         await dbConnect();
         const body = await request.json();
-        const { name, email, phone, bankId, source } = body;
+        const { name, email, phone, bankId, source, productName, customAmount } = body;
 
         if (!name || !email || !phone || !bankId) {
             return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 });
@@ -64,7 +64,10 @@ export async function POST(request) {
         const settingsMap = {};
         settingsArr.forEach(s => { settingsMap[s.key] = s.value; });
 
-        const baseAmount = settingsMap['hargaPromo'] ? Number(settingsMap['hargaPromo']) : 99000;
+        // Use customAmount if provided (e.g. Zoom class at Rp 300.000), else fallback to settings
+        const baseAmount = (customAmount && Number(customAmount) > 0)
+            ? Number(customAmount)
+            : (settingsMap['hargaPromo'] ? Number(settingsMap['hargaPromo']) : 99000);
         const uniqueCode = generateUniqueCode();
         const totalAmount = baseAmount + uniqueCode;
 
@@ -77,6 +80,7 @@ export async function POST(request) {
             name,
             email,
             phone,
+            productName: productName || 'Kelas AI Konten Viral',
             amount: baseAmount,
             uniqueCode,
             totalAmount,
