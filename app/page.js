@@ -56,12 +56,12 @@ async function getPageData() {
         settings.forEach(s => { map[s.key] = s.value; });
 
         const pricing = {
-            hargaAsli: map.hargaAsli ? Number(map.hargaAsli) : 497000,
-            hargaPromo: map.hargaPromo ? Number(map.hargaPromo) : 99000,
-            seatTersisa: map.seatTersisa ? Number(map.seatTersisa) : 19,
+            hargaAsli: map.hargaAsli ? Number(map.hargaAsli) : 597000,
+            hargaPromo: map.hargaPromo ? Number(map.hargaPromo) : 149000,
+            seatTersisa: map.seatTersisa ? Number(map.seatTersisa) : 24,
             seatTotal: map.seatTotal ? Number(map.seatTotal) : 100,
-            namaKelas: map.namaKelas || 'Kelas Dunia Konten Batch 5',
-            badgeText: map.badgeText || '🔥 Batch 5 — Hemat 80%',
+            namaKelas: map.namaKelas || 'Kelas Dunia Konten Batch 6',
+            badgeText: map.badgeText || '🔥 Batch 6 — Kuota Terbatas',
             waAdmin: map.waAdmin || '6281234567890',
         };
 
@@ -80,8 +80,8 @@ async function getPageData() {
         console.error('[HomePage] Failed to fetch page data:', err?.message);
         return {
             pricing: {
-                hargaAsli: 497000, hargaPromo: 99000, seatTersisa: 19, seatTotal: 100,
-                namaKelas: 'Kelas Dunia Konten Batch 5', badgeText: '🔥 Batch 5 — Hemat 80%',
+                hargaAsli: 597000, hargaPromo: 149000, seatTersisa: 24, seatTotal: 100,
+                namaKelas: 'Kelas Dunia Konten Batch 6', badgeText: '🔥 Batch 6 — Kuota Terbatas',
                 waAdmin: '6281234567890',
             },
             customVideos: ['', '', ''],
@@ -110,7 +110,7 @@ export default async function HomePage() {
             {/* SOCIAL PROOF STRIP (Server — murni statis) */}
             <div className="social-proof-strip">
                 <div className="sp-strip-inner">
-                    {['🔥 Batch 5 Dibuka!', '⭐ 1.000+ Member Aktif', '💰 100M+ Total View', '📸 Cek Buktinya di Instagram', '#duniakontenmember', '🎯 Rating 4.9/5', '🚀 Video Modul Selalu Update', '👑 Grup VIP Lifetime', '🤝 Endorse · Jasa Konten · FB PRO', '🔥 Batch 5 Dibuka!', '⭐ 1.000+ Member Aktif', '💰 100M+ Total View', '📸 Cek Buktinya di Instagram', '#duniakontenmember', '🎯 Rating 4.9/5', '🚀 Video Modul Selalu Update', '👑 Grup VIP Lifetime', '🤝 Endorse · Jasa Konten · FB PRO'].map((t, i) => (
+                    {['🔥 Batch 6 Resmi Dibuka!', '⭐ 1.200+ Member Aktif', '💰 100M+ Total View', '📸 Cek Bukti di IG #duniakontenmember', '🎯 Rating 4.9/5', '🚀 Video Modul Terupdate 2026', '👑 Grup VIP Lifetime', '🤝 Endorse · Jasa Konten · FB PRO', '🔥 Batch 6 Resmi Dibuka!', '⭐ 1.200+ Member Aktif', '💰 100M+ Total View', '📸 Cek Bukti di IG #duniakontenmember', '🎯 Rating 4.9/5', '🚀 Video Modul Terupdate 2026', '👑 Grup VIP Lifetime', '🤝 Endorse · Jasa Konten · FB PRO'].map((t, i) => (
                         <span key={i} className="sp-item">{t}</span>
                     ))}
                 </div>
@@ -137,10 +137,10 @@ export default async function HomePage() {
                     ))}
                 </div>
                 <div className="agitate-box">
-                    <p style={{ fontFamily: 'Nunito', fontWeight: 800, fontSize: '1.1rem', color: '#7a3800', marginBottom: 8 }}>
+                    <p className="agitate-title">
                         Setiap hari tanpa strategi yang benar = uang yang kamu tinggalkan di meja.
                     </p>
-                    <p style={{ color: '#9a6020', fontSize: '.93rem', lineHeight: 1.65 }}>
+                    <p className="agitate-desc">
                         Kreator lain yang dulu levelnya sama denganmu, sekarang udah narik <strong>ribuan dollar dari FB PRO</strong>, dapat job endorse, dan terima order jasa konten tiap bulan. Bedanya cuma satu: mereka tahu formula yang tepat. Cek sendiri di Instagram: <strong>#duniakontenmember</strong> — dan kamu bisa belajar itu hari ini, hanya <strong>{fmtRp(pricing.hargaPromo)}</strong>.
                     </p>
                 </div>
@@ -200,7 +200,7 @@ export default async function HomePage() {
                         { text: 'UMKM atau bisnis yang butuh konten marketing murah dan cepat' },
                     ].map((item, i) => (
                         <div key={i} className="clay-card who-card">
-                            <p style={{ fontSize: '.88rem', color: '#5a5a7a', lineHeight: 1.65, fontWeight: 500 }}>{item.text}</p>
+                            <p className="who-card-text">{item.text}</p>
                         </div>
                     ))}
                 </div>
@@ -322,10 +322,10 @@ export default async function HomePage() {
                 <div className="section-tag">Tentang Mentor</div>
                 <h2 className="section-title">Belajar Langsung dari<br />Kreator yang Udah Buktiin</h2>
                 <div className="instructor-card">
-                    <h3 style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.3rem', marginBottom: 6 }}>Tim UtaraCreative</h3>
-                    <p style={{ color: '#c06000', fontWeight: 700, fontSize: '.88rem', marginBottom: 14 }}>AI Content Strategist & FB PRO Specialist</p>
-                    <p style={{ color: '#6a6a8a', fontSize: '.92rem', lineHeight: 1.75, maxWidth: 400, margin: '0 auto 20px' }}>
-                        Sudah menghasilkan <strong style={{ color: '#1a1a2e' }}>100M+ views</strong> dari konten AI. Membantu <strong style={{ color: '#1a1a2e' }}>500+ alumni</strong> membangun income dari konten dari nol sampai dollar pertama mereka. Spesialisasi di FB PRO monetization dan AI workflow.
+                    <h3 className="instructor-title">Tim UtaraCreative</h3>
+                    <p className="instructor-subtitle">AI Content Strategist & FB PRO Specialist</p>
+                    <p className="instructor-bio">
+                        Sudah menghasilkan <strong>100M+ views</strong> dari konten AI. Membantu <strong>500+ alumni</strong> membangun income dari konten dari nol sampai dollar pertama mereka. Spesialisasi di FB PRO monetization dan AI workflow.
                     </p>
                     <div className="instructor-stats">
                         {[['100M+', 'Total Views'], ['500+', 'Alumni'], ['$50K+', 'Revenue Alumni']].map(([n, l]) => (
@@ -366,13 +366,13 @@ export default async function HomePage() {
             {/* FINAL CTA (Server — murni statis kecuali pricing data dari server) */}
             <ScrollReveal className="final-cta">
                 <div className="final-cta-particles"></div>
-                <h2>Batch 5 Hampir Penuh.<br />Ambil Seat-mu Sekarang.</h2>
-                <p>Tersisa <strong>{pricing.seatTersisa} dari {pricing.seatTotal} seat</strong> di Batch 5. Setelah penuh, harga naik ke {fmtRp(pricing.hargaAsli)}. Mulai perjalananmu hari ini dengan {fmtRp(pricing.hargaPromo)}.</p>
+                <h2>Batch 6 Kuota Terbatas.<br />Amankan Seat-mu Sekarang!</h2>
+                <p>Hanya dibuka untuk <strong>{pricing.seatTotal} orang</strong> (Tersisa <strong>{pricing.seatTersisa} seat</strong>). Setelah penuh, harga naik normal ke {fmtRp(pricing.hargaAsli)}. Ambil kesempatanmu hari ini dengan {fmtRp(pricing.hargaPromo)}.</p>
                 <Link prefetch={false}
                     href="/checkout"
                     className="btn-clay btn-primary btn-pulse"
                     style={{ display: 'inline-flex', fontSize: '1.1rem', padding: '18px 44px' }}>
-                    Ya, Saya Mau Join Sekarang →
+                    Ya, Saya Mau Join Batch 6 Sekarang →
                 </Link>
                 <p style={{ marginTop: 16, fontSize: '.82rem', color: '#aaaacc' }}>
                     Garansi uang kembali (S&K berlaku)&nbsp;·&nbsp; Pembayaran aman &nbsp;·&nbsp; Akses lifetime

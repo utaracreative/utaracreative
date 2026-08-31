@@ -129,8 +129,8 @@ export default function ZoomCheckoutPage() {
                             </div>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.4rem', background: 'linear-gradient(135deg, var(--clay-orange), var(--clay-red))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', lineHeight: 1.1 }}>{fmtRp(PRODUCT_AMOUNT)}</div>
-                            <div style={{ fontSize: '.7rem', color: 'var(--clay-green)', fontWeight: 800 }}>+ kode unik</div>
+                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.5rem', color: '#ff7a18', lineHeight: 1.1 }}>{fmtRp(PRODUCT_AMOUNT)}</div>
+                            <div style={{ fontSize: '.7rem', color: '#00f5a0', fontWeight: 800 }}>+ kode unik</div>
                         </div>
                     </div>
                 </div>

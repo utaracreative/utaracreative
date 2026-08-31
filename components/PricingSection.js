@@ -48,8 +48,8 @@ export default function PricingSection({ pricing }) {
             {/* PRICING */}
             <ScrollReveal id="pricing" style={{ textAlign: 'center' }}>
                 <div className="section-tag">Investasi</div>
-                <h2 className="section-title">Harga Segelas Kopi→ Penghasilan<br />Dollar Seumur Hidup</h2>
-                <p className="section-sub" style={{ margin: '0 auto 32px' }}>Harga perdana <strong>{fmtRp(pricing.hargaPromo)}</strong> — naik ke {fmtRp(pricing.hargaAsli)} setelah <strong>semua seat Batch 5 habis</strong>.</p>
+                <h2 className="section-title">Harga Spesial Batch 6 → Penghasilan<br />Dollar Seumur Hidup</h2>
+                <p className="section-sub" style={{ margin: '0 auto 32px' }}>Harga promo Batch 6 hanya <strong>{fmtRp(pricing.hargaPromo)}</strong> — naik ke {fmtRp(pricing.hargaAsli)} setelah <strong>kuota 100 orang habis</strong>.</p>
 
                 <CountdownTimer />
 
@@ -64,7 +64,7 @@ export default function PricingSection({ pricing }) {
 
                         {/* Seats Progress */}
                         <div className="seats-bar-wrap">
-                            <div className="seats-label">Tersisa <strong style={{ color: '#9b2020' }}>{pricing.seatTersisa} dari {pricing.seatTotal}</strong> seat</div>
+                            <div className="seats-label">Tersisa <strong className="text-highlight-seat">{pricing.seatTersisa} dari {pricing.seatTotal}</strong> seat (Batch 6)</div>
                             <div className="seats-bar"><div className="seats-fill" style={{ width: `${Math.round((1 - pricing.seatTersisa / pricing.seatTotal) * 100)}%` }} /></div>
                         </div>
 

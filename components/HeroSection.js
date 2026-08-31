@@ -75,7 +75,7 @@ export default function HeroSection({ pricing }) {
 
             <div className="hero-badge" style={{ position: 'relative', zIndex: 1 }}>
                 <span className="hero-badge-dot" />
-                🔥 Batch 5 · Tersisa <strong style={{ color: '#9b2020' }}>&nbsp;{pricing.seatTersisa} dari {pricing.seatTotal} Seat&nbsp;</strong>
+                🚀 Batch 6 Resmi Dibuka · Tersisa <strong>&nbsp;{pricing.seatTersisa} dari {pricing.seatTotal} Seat&nbsp;</strong>
             </div>
 
             <h1 className="clay-headline" style={{ position: 'relative', zIndex: 1, lineHeight: 1.15, marginBottom: '24px' }}>
@@ -85,12 +85,12 @@ export default function HeroSection({ pricing }) {
             </h1>
 
             <p className="hero-sub" style={{ position: 'relative', zIndex: 1 }}>
-                Bergabung bersama <strong>1.000+ member</strong> yang sudah membuktikan. Pelajari cara produksi konten viral dengan AI, monetisasi dari FB PRO, endorse, hingga jasa konten — hanya dari HP kamu.
+                Bergabung bersama <strong>1.200+ member</strong> yang sudah membuktikan. Pelajari cara produksi konten viral dengan AI, monetisasi dari FB PRO, endorse, hingga jasa konten — hanya modal HP.
             </p>
 
             <div className="hero-btns" style={{ position: 'relative', zIndex: 1 }}>
-                <a href="#pricing" className="btn-clay btn-primary btn-pulse">Saya Mau Daftar Sekarang</a>
-                <a href="#modules" className="btn-clay btn-secondary">Lihat Kurikulum</a>
+                <a href="#pricing" className="btn-clay btn-primary btn-pulse">Daftar Batch 6 Sekarang</a>
+                <a href="#modules" className="btn-clay btn-secondary">Lihat Kurikulum Modul</a>
             </div>
 
             {/* Stats */}
