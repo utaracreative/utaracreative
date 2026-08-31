@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 const NAV = [
     { href: '/admin/dashboard', icon: '📊', label: 'Dashboard' },
@@ -14,16 +14,6 @@ export default function AdminLayout({ children }) {
     const pathname = usePathname();
     const router = useRouter();
     const [drawerOpen, setDrawerOpen] = useState(false);
-    // Start as true so sidebar is hidden on first render (safe for mobile)
-    // useEffect will flip it to false if window is actually wide
-    const [isMobile, setIsMobile] = useState(true);
-
-    useEffect(() => {
-        const check = () => setIsMobile(window.innerWidth <= 768);
-        check();
-        window.addEventListener('resize', check);
-        return () => window.removeEventListener('resize', check);
-    }, []);
 
     if (pathname === '/admin' || pathname === '/admin/login') return children;
 
@@ -44,55 +34,48 @@ export default function AdminLayout({ children }) {
                     className={`admin-nav-item${pathname.startsWith(item.href) ? ' active' : ''}`}
                 >
                     <span className="admin-nav-icon">{item.icon}</span>
-                    {item.label}
+                    <span>{item.label}</span>
                 </Link>
             ))}
-            <div style={{ flex: 1 }} />
+            <div style={{ flex: 1, minHeight: 20 }} />
             <Link href="/" className="admin-nav-item" onClick={closeDrawer}>
                 <span className="admin-nav-icon">🌐</span>
-                Lihat Website
+                <span>Lihat Website</span>
             </Link>
             <button
                 onClick={handleLogout}
-                className="admin-nav-item"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', color: '#9b2020', width: '100%', fontFamily: 'inherit' }}
+                className="admin-nav-item admin-nav-logout"
             >
                 <span className="admin-nav-icon">🚪</span>
-                Logout
+                <span>Logout</span>
             </button>
         </div>
     );
 
     return (
-        <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#f8f9fa', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-
-            {/* Desktop Sidebar — only when not mobile */}
-            {!isMobile && (
-                <aside className="admin-sidebar">
-                    <div className="admin-sidebar-logo">⚡ UtaraCreative</div>
-                    <div style={{ fontSize: '.72rem', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.08em', padding: '0 8px', marginBottom: 8 }}>Menu</div>
-                    <SidebarContent />
-                </aside>
-            )}
+        <div className="admin-layout-root">
+            {/* Desktop Sidebar */}
+            <aside className="admin-sidebar">
+                <div className="admin-sidebar-logo">⚡ UtaraCreative</div>
+                <div className="admin-menu-label">Menu</div>
+                <SidebarContent />
+            </aside>
 
             {/* Right side wrapper */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflowY: 'auto' }}>
+            <div className="admin-content-wrap">
+                {/* Mobile Top Bar */}
+                <div className="admin-mobile-topbar">
+                    <div className="admin-sidebar-logo" style={{ marginBottom: 0, fontSize: '1.05rem' }}>⚡ UtaraCreative</div>
+                    <button
+                        className="admin-hamburger"
+                        onClick={() => setDrawerOpen(true)}
+                        aria-label="Buka Menu"
+                    >
+                        <span /><span /><span />
+                    </button>
+                </div>
 
-                {/* Mobile Top Bar — only on mobile */}
-                {isMobile && (
-                    <div className="admin-mobile-topbar">
-                        <div className="admin-sidebar-logo" style={{ marginBottom: 0, fontSize: '1rem' }}>⚡ UtaraCreative</div>
-                        <button
-                            className="admin-hamburger"
-                            onClick={() => setDrawerOpen(true)}
-                            aria-label="Buka Menu"
-                        >
-                            <span /><span /><span />
-                        </button>
-                    </div>
-                )}
-
-                <main className="admin-main" style={{ flex: 1 }}>
+                <main className="admin-main">
                     {children}
                 </main>
             </div>
@@ -103,16 +86,15 @@ export default function AdminLayout({ children }) {
             )}
 
             {/* Mobile Drawer */}
-            {isMobile && (
-                <aside className={`admin-drawer${drawerOpen ? ' open' : ''}`}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-                        <div className="admin-sidebar-logo" style={{ marginBottom: 0 }}>⚡ UtaraCreative</div>
-                        <button className="admin-drawer-close" onClick={closeDrawer}>✕</button>
-                    </div>
-                    <div style={{ fontSize: '.72rem', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.08em', padding: '0 8px', marginBottom: 8 }}>Menu</div>
-                    <SidebarContent />
-                </aside>
-            )}
+            <aside className={`admin-drawer${drawerOpen ? ' open' : ''}`}>
+                <div className="admin-drawer-header">
+                    <div className="admin-sidebar-logo" style={{ marginBottom: 0 }}>⚡ UtaraCreative</div>
+                    <button className="admin-drawer-close" onClick={closeDrawer}>✕</button>
+                </div>
+                <div className="admin-menu-label">Menu</div>
+                <SidebarContent />
+            </aside>
         </div>
     );
 }
+

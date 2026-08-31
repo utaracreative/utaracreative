@@ -7,6 +7,8 @@ import { cookies } from 'next/headers';
 import Settings from '@/lib/models/Settings';
 import { sendPendingPaymentEmail } from '@/lib/sendEmail';
 
+export const dynamic = 'force-dynamic';
+
 function generateUniqueCode() {
     return Math.floor(Math.random() * 899) + 100; // 100-999
 }

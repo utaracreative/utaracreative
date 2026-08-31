@@ -6,6 +6,8 @@ import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { invalidateCache } from '@/lib/memCache';
 
+export const dynamic = 'force-dynamic';
+
 const KEYS = [
     'pixelId', 'pixelAccessToken', 'pixelTestEventCode',
     'tiktokPixelId', 'tiktokAccessToken', 'tiktokTestEventCode',

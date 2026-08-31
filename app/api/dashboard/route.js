@@ -4,6 +4,9 @@ import Order from '@/lib/models/Order';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { memCache } from '@/lib/memCache';
+
+export const dynamic = 'force-dynamic';
+
 export async function GET(request) {
     try {
         const cookieStore = cookies();
