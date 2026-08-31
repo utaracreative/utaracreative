@@ -3806,59 +3806,85 @@ section {
   background: #ffedd5;
 }
 
-/* Form Styles for Admin & Modals */
-.admin-main .form-card,
-.admin-login-wrap .form-card {
-  background: #ffffff;
+/* Form Styles */
+.form-card {
+  background: var(--bg-card, rgba(18, 22, 44, 0.72));
   border-radius: 20px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.08));
   padding: 32px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-md, 0 10px 30px rgba(0, 0, 0, 0.45));
   max-width: 520px;
   margin: 0 auto;
   width: 100%;
 }
 
-.admin-main .form-group {
+.form-group {
   margin-bottom: 18px;
 }
 
-.admin-main .form-label,
-.admin-login-wrap .form-label {
+.form-label {
   display: block;
   font-weight: 700;
   margin-bottom: 6px;
   font-size: 0.88rem;
-  color: #1e293b;
+  color: var(--text, #f5f6fc);
 }
 
-.admin-main .form-input,
-.admin-login-wrap .form-input,
-.admin-main .form-select,
-.admin-main .form-textarea {
+.form-input,
+.form-select,
+.form-textarea {
   width: 100%;
-  padding: 11px 14px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 10px;
+  padding: 12px 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
   font-size: 0.92rem;
   font-family: inherit;
-  background: #ffffff;
-  color: #0f172a;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f5f6fc;
   transition: border-color 0.2s, box-shadow 0.2s;
   outline: none;
 }
 
-.admin-main .form-input:focus,
-.admin-login-wrap .form-input:focus,
-.admin-main .form-select:focus,
-.admin-main .form-textarea:focus {
-  border-color: #ff7a18;
-  box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.15);
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--accent-cyan, #00f2fe);
+  box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.2);
 }
 
-.admin-main .form-textarea {
+.form-textarea {
   resize: vertical;
   min-height: 100px;
+}
+
+/* Admin specific form input overrides */
+.admin-layout-root .form-card,
+.admin-login-wrap .form-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+}
+
+.admin-layout-root .form-label,
+.admin-login-wrap .form-label {
+  color: #1e293b !important;
+}
+
+.admin-layout-root .form-input,
+.admin-layout-root .form-select,
+.admin-layout-root .form-textarea,
+.admin-login-wrap .form-input {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+.admin-layout-root .form-input:focus,
+.admin-layout-root .form-select:focus,
+.admin-layout-root .form-textarea:focus,
+.admin-login-wrap .form-input:focus {
+  border-color: #ff7a18 !important;
+  box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.15) !important;
 }
 
 /* Admin Responsive Rules */
@@ -3928,4 +3954,4 @@ section {
   .dash-stat-val {
     font-size: 1.5rem;
   }
-}
+}
