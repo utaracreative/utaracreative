@@ -25,43 +25,49 @@ export async function POST(request) {
 
         // Extract client info for IP rate limiting and Facebook CAPI
         const userAgent = request.headers.get('user-agent') || '';
-        const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
+        const forwarded = request.headers.get('x-forwarded-for') || '';
+        const clientIp = (forwarded.split(',')[0] || request.headers.get('x-real-ip') || '').trim();
+        const isLocal = !clientIp || clientIp === '::1' || clientIp === '127.0.0.1' || clientIp === 'localhost' || clientIp.startsWith('192.168.') || clientIp.startsWith('10.');
 
-        // Anti-Spam: 1. IP Rate Limiting (Hard Limit) - Max 3 orders per IP per hour
-        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-        const recentOrdersFromIp = await Order.countDocuments({
-            clientIp,
-            createdAt: { $gte: oneHourAgo }
-        });
+        // Anti-Spam: 1. IP Rate Limiting (Hard Limit) - Max 15 orders per IP per hour for shared mobile networks (CGNAT)
+        if (!isLocal) {
+            const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+            const recentOrdersFromIp = await Order.countDocuments({
+                clientIp,
+                createdAt: { $gte: oneHourAgo }
+            });
 
-        if (recentOrdersFromIp >= 3) {
-            return NextResponse.json(
-                { error: 'Terlalu banyak pesanan dari perangkat ini. Silakan coba lagi sebentar lagi.' },
-                { status: 429 }
-            );
+            if (recentOrdersFromIp >= 15) {
+                return NextResponse.json(
+                    { error: 'Terlalu banyak pesanan dalam waktu singkat. Silakan coba lagi beberapa saat lagi.' },
+                    { status: 429 }
+                );
+            }
         }
 
-        // Anti-Spam: 2. Pending Order Restriction (Soft Limit) - Max 2 pending orders per email/phone
+        // Anti-Spam: 2. Pending Order Restriction (Soft Limit) - Max 5 pending orders per email/phone
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedPhone = phone.trim();
         const pendingOrdersCount = await Order.countDocuments({
-            $or: [{ email }, { phone }],
+            $or: [{ email: normalizedEmail }, { phone: normalizedPhone }],
             status: 'pending'
         });
 
-        if (pendingOrdersCount >= 2) {
+        if (pendingOrdersCount >= 5) {
             return NextResponse.json(
-                { error: 'Anda telah mencapai batas maksimal pesanan (2 pesanan belum dibayar). Silakan selesaikan pembayaran sebelumnya.' },
+                { error: 'Kamu memiliki pesanan yang belum diselesaikan. Silakan cek email kamu atau selesaikan pembayaran sebelumnya.' },
                 { status: 400 }
             );
         }
 
         const bank = await BankAccount.findById(bankId);
         if (!bank || !bank.isActive) {
-            return NextResponse.json({ error: 'Bank tidak ditemukan' }, { status: 400 });
+            return NextResponse.json({ error: 'Bank tidak ditemukan atau sedang tidak aktif' }, { status: 400 });
         }
 
         // Batch load all needed settings in ONE query
         const settingsArr = await Settings.find({
-            key: { $in: ['hargaPromo', 'seatTersisa', 'telegramBotToken', 'telegramChatId', 'telegramBotToken2', 'telegramChatId2'] }
+            key: { $in: ['hargaPromo', 'namaKelas', 'seatTersisa', 'telegramBotToken', 'telegramChatId', 'telegramBotToken2', 'telegramChatId2'] }
         }).lean();
         const settingsMap = {};
         settingsArr.forEach(s => { settingsMap[s.key] = s.value; });
@@ -69,7 +75,7 @@ export async function POST(request) {
         // Use customAmount if provided (e.g. Zoom class at Rp 300.000), else fallback to settings
         const baseAmount = (customAmount && Number(customAmount) > 0)
             ? Number(customAmount)
-            : (settingsMap['hargaPromo'] ? Number(settingsMap['hargaPromo']) : 99000);
+            : (settingsMap['hargaPromo'] ? Number(settingsMap['hargaPromo']) : 149000);
         const uniqueCode = generateUniqueCode();
         const totalAmount = baseAmount + uniqueCode;
 
@@ -78,11 +84,13 @@ export async function POST(request) {
         const fbp = cookieStore.get('_fbp')?.value || '';
         const fbc = cookieStore.get('_fbc')?.value || '';
 
+        const finalProductName = productName || settingsMap['namaKelas'] || 'Kelas Dunia Konten Batch 6';
+
         const order = await Order.create({
-            name,
-            email,
-            phone,
-            productName: productName || 'Kelas AI Konten Viral',
+            name: name.trim(),
+            email: normalizedEmail,
+            phone: normalizedPhone,
+            productName: finalProductName,
             amount: baseAmount,
             uniqueCode,
             totalAmount,

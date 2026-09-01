@@ -48,30 +48,59 @@ export default function ZoomCheckoutPage() {
     }, []);
 
     useEffect(() => {
-        fetch('/api/banks').then(r => r.json()).then(d => setBanks(d.banks || []));
+        fetch('/api/banks')
+            .then(r => r.json())
+            .then(d => {
+                const list = d.banks || [];
+                setBanks(list);
+                if (list.length > 0) {
+                    setForm(prev => ({ ...prev, bankId: prev.bankId || list[0]._id }));
+                }
+            })
+            .catch(() => {});
     }, []);
 
     const handleSubmit = async e => {
         e.preventDefault();
         setError('');
-        if (!form.name || !form.email || !form.phone || !form.bankId) {
-            setError('Semua field harus diisi.');
+
+        const cleanName = form.name.trim();
+        const cleanEmail = form.email.trim().toLowerCase();
+        const cleanPhone = form.phone.replace(/[^0-9+]/g, '');
+
+        if (!cleanName || !cleanEmail || !cleanPhone || !form.bankId) {
+            setError('Semua data wajib diisi.');
             return;
         }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(cleanEmail)) {
+            setError('Format email tidak valid. Pastikan email benar untuk menerima link Zoom.');
+            return;
+        }
+
+        if (cleanPhone.replace(/\D/g, '').length < 10) {
+            setError('Nomor WhatsApp terlalu pendek (minimal 10 digit).');
+            return;
+        }
+
         setLoading(true);
         try {
             const res = await fetch('/api/orders', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    ...form,
+                    name: cleanName,
+                    email: cleanEmail,
+                    phone: cleanPhone,
+                    bankId: form.bankId,
                     source: utmSource,
                     productName: PRODUCT_NAME,
                     customAmount: PRODUCT_AMOUNT,
                 }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Gagal membuat order');
+            if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan. Silakan coba lagi.');
             router.push(`/payment/${data.orderId}`);
         } catch (err) {
             setError(err.message);

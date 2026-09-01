@@ -2,15 +2,14 @@
 import { useState } from 'react';
 
 const FAQS = [
-    { q: 'Saya benar-benar pemula, belum pernah edit video sama sekali — bisa ikut?', a: 'Justru ini dirancang untuk kamu yang dari nol. Semua tools yang diajarkan bisa dipakai tanpa pengalaman editing apapun. Materi VIDEO modul disampaikan step-by-step dengan sangat jelas. Peserta yang paling cepat hasilnya justru yang mulai dari nol — karena tidak ada kebiasaan lama yang harus diubah.' },
-    { q: 'Apa itu Grup VIP dan apa bedanya dengan kelas biasa?', a: 'Grup VIP adalah komunitas eksklusif khusus member Dunia Konten yang bisa kamu akses seumur hidup. Di sana kamu bisa diskusi strategi, tanya jawab langsung dengan mentor, dapat update info tools & algoritma terbaru, dan terhubung dengan sesama kreator. Ini bukan grup biasa — aktif dan dimoderasi langsung oleh tim kami.' },
-    { q: 'Apa saja platform monetisasi yang diajarkan?', a: 'Lengkap! FB PRO (In-Stream Ads untuk dapat dollar), strategi endorse & brand deal, jasa pembuatan konten untuk UMKM/bisnis, jualan produk digital, hingga affiliate marketing dari tools AI yang kamu pakai. Satu skill konten AI bisa jadi banyak sumber income.' },
-    { q: 'Kenapa sistemnya pakai VIDEO modul, bukan live class?', a: 'VIDEO modul jauh lebih fleksibel — kamu bisa belajar kapan saja, diulang berkali-kali, dan tidak perlu hadir di jam tertentu. Dan yang terpenting: setiap kali ada update materi atau tools baru, video langsung diperbarui dan kamu dapat aksesnya gratis tanpa bayar lagi.' },
-    { q: 'Berapa lama saya bisa akses materinya?', a: 'Seumur hidup. Bayar sekali, akses selamanya — termasuk semua update materi yang akan terus ditambahkan. Bukan langganan, bukan paket tahunan.' },
-    { q: 'Bagaimana cara daftar dan bayarnya?', a: 'Klik tombol daftar, isi data, pilih metode bayar (transfer bank atau QRIS). Setelah konfirmasi transfer, akses langsung dikirim ke emailmu. Prosesnya sekitar 5 menit.' },
-    { q: 'Berapa lama setelah bayar saya dapat aksesnya?', a: 'Rata-rata kurang dari 2 jam. Maksimal 1x24 jam di hari kerja. Kami verifikasi cepat — kamu tidak akan dibiarkan menunggu lama.' },
-    { q: 'Apakah beneran bisa dapat dollar dari Indonesia?', a: 'Ya, bisa. Di Modul 6 kita bahas langkah demi langkah cara daftar Facebook PRO dari Indonesia, syarat minimum yang sering disalahpahami, dan cara menarik dollar ke rekening lokal. Sudah banyak alumni kami yang membuktikan — cek saja #duniakontenmember di Instagram.' },
-    { q: 'Ada garansinya?', a: 'Ada garansi uang kembali dengan syarat dan ketentuan berlaku.' },
+    { q: 'Saya pemula tanpa skill edit video, apa bisa ikut?', a: 'Bisa banget! Materi dirancang dari nol dengan tools AI otomatis. Mayoritas alumni sukses kami awalnya tidak punya pengalaman editing sama sekali.' },
+    { q: 'Apa keuntungan masuk ke Grup VIP Member?', a: 'Kamu mendapat akses seumur hidup untuk konsultasi, tanya jawab langsung bareng mentor, dan bocoran update algoritma harian bersama 1.200+ kreator.' },
+    { q: 'Apa saja jalur monetisasi yang dipelajari?', a: 'Lengkap: FB PRO (In-Stream Ads untuk dapat dollar), endorse brand, jasa pembuatan video untuk bisnis/UMKM, hingga produk digital dan affiliate.' },
+    { q: 'Kenapa materinya Video Modul, bukan Live Zoom?', a: 'Supaya kamu bisa belajar fleksibel kapan saja tanpa terikat jam, bisa diulang sepuasnya, dan gratis update video saat ada fitur/tools AI baru.' },
+    { q: 'Berapa lama masa aktif akses materi?', a: 'Akses seumur hidup (Lifetime). Cukup bayar 1x tanpa biaya bulanan atau tahunan.' },
+    { q: 'Berapa lama akses dikirim setelah transfer?', a: 'Akses diproses cepat dan langsung dikirim ke email kamu setelah konfirmasi pembayaran.' },
+    { q: 'Apakah benar bisa gajian dollar dari Indonesia?', a: 'Bisa. Modul 6 memandu step-by-step setup pajak W-8BEN & penarikan dollar langsung ke rekening bank lokal (BCA, Mandiri, BRI, dll).' },
+    { q: 'Apakah ada garansi?', a: 'Ya, kami menyediakan garansi uang kembali sesuai syarat dan ketentuan yang berlaku.' },
 ];
 
 /**

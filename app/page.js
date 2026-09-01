@@ -16,21 +16,21 @@ import ScrollReveal from '@/components/ScrollReveal';
 // ─── Data Constants (statis, dirender di server) ─────────────────────────────
 
 const MODULES = [
-    { num: '01', title: 'Blueprint "Dunia Konten" Jutaan View', desc: 'Bongkar tuntas rahasia di balik akun-akun faceless (tanpa wajah) yang rutin FYP. Bagaimana mereka memancing rasa penasaran dari 3 detik pertama dan tembus jutaan view.', color: 'mc-1', checks: ['Anatomy Video Jutaan View', 'Trik Hook Gaya "Dunia Konten"', 'Psikologi Penonton FB'] },
-    { num: '02', title: 'Pabrik Script AI Auto-Viral', desc: 'Stop pusing cari ide! Cukup masukkan 1 kalimat, biarkan AI menyusun naskah lengkap, fakta unik, dan alur storytelling yang bikin penonton tidak bisa berhenti nonton.', color: 'mc-2', checks: ['Prompt Rahasia Storytelling', 'Cari Fakta Unik Auto-Viral', 'Gak Akan Kehabisan Ide'] },
-    { num: '03', title: 'Sulap Teks Jadi Video Sinematik AI', desc: 'Step-by-step mengubah naskah AI menjadi visual memukau dan voiceover realistis tanpa perlu rekam suara. Full otomatis menggunakan berbagai tools AI super canggih lewat HP/Laptop kamu.', color: 'mc-3', checks: ['AI Image & Video Generator', 'Voiceover Natural Alami', 'Editing Cepat Tapi Kelas Pro'] },
-    { num: '04', title: 'Algoritma FB PRO & Taktik Upload', desc: 'Video bagus percuma kalau salah upload. Pahami bocoran algoritma Facebook PRO terbaru agar videomu terus disebar & direkomendasikan algoritma secara agresif tanpa modal iklan.', color: 'mc-4', checks: ['Jam Upload Paling Efektif', 'Cara Manipulasi Algoritma FB', 'Taktik Repurpose ke TikTok/IG'] },
-    { num: '05', title: 'Dollar dari Konten: FB PRO & Lebih', desc: 'Panduan lengkap semua jalur monetisasi: dari In-Stream Ads FB PRO, endorse brand, jasa pembuatan konten, hingga jual produk digital. Ubah skill konten jadi mesin penghasil uang.', color: 'mc-5', checks: ['Syarat Lolos Monetisasi FB PRO', 'Strategi Endorse & Brand Deal', 'Jasa Konten & Produk Digital'] },
-    { num: '06', title: 'Setup Bank & Cairkan Ribuan Dollar', desc: 'Banyak yang nyangkut di tahap ini! Modul ini membimbing cara mulus menarik saldo dollar yang terkumpul langsung ke rekening BCA/Mandiri/bank lokal kamu tanpa drama pajak rumit.', color: 'mc-6', checks: ['Setup Pajak W-8BEN Benar', 'Link Payout ke Bank Lokal', 'Siap Gajian Dollar Bulanan'] },
+    { num: '01', title: 'Blueprint Video AI Jutaan View', desc: 'Formula 3 detik pertama penonton gak skip & tembus jutaan view faceless.', color: 'mc-1', checks: ['Anatomi Hook Viral', 'Struktur Video Faceless', 'Psikologi Algoritma FB'] },
+    { num: '02', title: 'Pabrik Script AI Auto-FYP', desc: '1 klik bikin naskah storytelling & fakta unik tanpa pusing mikir ide.', color: 'mc-2', checks: ['Prompt Khusus Storytelling', 'Riset Topik Auto-FYP', 'Anti Kehabisan Ide'] },
+    { num: '03', title: 'Visual & Voiceover AI Sinematik', desc: 'Ubah naskah jadi video estetik & voiceover natural full modal HP/Laptop.', color: 'mc-3', checks: ['AI Image & Video Generator', 'Voiceover Natural Alami', 'Editing Kilat Hasil Pro'] },
+    { num: '04', title: 'Algoritma FB PRO & Taktik Upload', desc: 'Bocoran jam & teknik upload agar video direkomendasikan FB tanpa iklan.', color: 'mc-4', checks: ['Jam Upload Paling Gurih', 'Trik Rekomendasi FB PRO', 'Repurpose ke TikTok/IG'] },
+    { num: '05', title: 'Monetisasi & Multi-Stream Income', desc: 'Panduan lengkap gajian dari FB In-Stream Ads, endorse, hingga jasa konten.', color: 'mc-5', checks: ['Syarat Lolos Monetisasi FB', 'Strategi Endorse Brand', 'Jasa Konten & Produk Digital'] },
+    { num: '06', title: 'Setup Pajak & Tarik Dollar ke Bank', desc: 'Panduan tarik saldo dollar langsung ke BCA/Mandiri/BRI tanpa ribet.', color: 'mc-6', checks: ['Setup Pajak W-8BEN Benar', 'Link Payout ke Rekening Lokal', 'Siap Gajian Rutin'] },
 ];
 
 const MONETIZE_PATHS = [
-    { icon: '💰', title: 'FB PRO In-Stream Ads', desc: 'Monetisasi langsung dari iklan yang tayang di videomu. Jutaan view = ribuan dollar masuk otomatis setiap bulan.', color: '#1877F2' },
-    { icon: '🤝', title: 'Endorse & Brand Deal', desc: 'Brand bayar kamu untuk promosikan produk mereka lewat konten AI yang kamu buat. Makin besar reach, makin tinggi bayarannya.', color: '#ff9f43' },
-    { icon: '🎬', title: 'Jasa Pembuatan Konten', desc: 'UMKM & bisnis butuh konten viral tapi tidak tahu caranya. Kamu yang punya skill AI konten bisa charge jutaan per project.', color: '#6bcb77' },
-    { icon: '📖', title: 'Jual Produk Digital', desc: 'Ubah knowledge-mu jadi e-book, template, atau preset yang bisa dijual berulang kali tanpa modal produksi tambahan.', color: '#845ef7' },
-    { icon: '🎓', title: 'Jual Kelas & Mentoring', desc: 'Setelah punya portofolio konten viral, kamu bisa jual kelas atau sesi mentoring pribadi dengan harga premium.', color: '#ff6b9d' },
-    { icon: '🔗', title: 'Affiliate Marketing', desc: 'Rekomendasikan tools AI yang kamu pakai dan dapat komisi dari setiap penjualan. Passive income dari konten yang sudah dibuat.', color: '#38d9a9' },
+    { icon: '💰', title: 'FB PRO In-Stream Ads', desc: 'Gajian dollar otomatis dari iklan yang tayang di video kamu setiap bulan.', color: '#1877F2' },
+    { icon: '🤝', title: 'Endorse & Brand Deal', desc: 'Dibayar brand untuk promosikan produk lewat konten AI buatanmu.', color: '#ff9f43' },
+    { icon: '🎬', title: 'Jasa Pembuatan Konten', desc: 'Buka jasa pembuatan video viral untuk UMKM, toko online, & pebisnis.', color: '#6bcb77' },
+    { icon: '📖', title: 'Jual Produk Digital', desc: 'Jual e-book, preset, atau prompt vault tanpa modal stok & pengiriman.', color: '#845ef7' },
+    { icon: '🎓', title: 'Kelas & Mentoring', desc: 'Buka sesi mentoring pribadi setelah punya portofolio konten viral.', color: '#ff6b9d' },
+    { icon: '🔗', title: 'Affiliate Marketing', desc: 'Rekomendasikan tools AI favoritmu dan nikmati komisi berkala.', color: '#38d9a9' },
 ];
 
 const CITIES = ['Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Semarang', 'Makassar', 'Palembang', 'Yogyakarta', 'Malang', 'Bali', 'Depok', 'Bekasi', 'Tangerang', 'Bogor'];
@@ -72,7 +72,7 @@ async function getPageData() {
             const parts = order.name.trim().split(' ');
             let displayName = parts[0];
             if (parts.length > 1) displayName += ' ' + parts[1].charAt(0).toUpperCase() + '.';
-            return { name: displayName, city: CITIES[i % CITIES.length], timestamp: order.approvedAt || order.createdAt };
+            return { name: displayName, city: CITIES[i % CITIES.length] };
         });
 
         return { pricing, customVideos, customThumbs, recentOrders };
@@ -110,7 +110,7 @@ export default async function HomePage() {
             {/* SOCIAL PROOF STRIP (Server — murni statis) */}
             <div className="social-proof-strip">
                 <div className="sp-strip-inner">
-                    {['🔥 Batch 6 Resmi Dibuka!', '⭐ 1.200+ Member Aktif', '💰 100M+ Total View', '📸 Cek Bukti di IG #duniakontenmember', '🎯 Rating 4.9/5', '🚀 Video Modul Terupdate 2026', '👑 Grup VIP Lifetime', '🤝 Endorse · Jasa Konten · FB PRO', '🔥 Batch 6 Resmi Dibuka!', '⭐ 1.200+ Member Aktif', '💰 100M+ Total View', '📸 Cek Bukti di IG #duniakontenmember', '🎯 Rating 4.9/5', '🚀 Video Modul Terupdate 2026', '👑 Grup VIP Lifetime', '🤝 Endorse · Jasa Konten · FB PRO'].map((t, i) => (
+                    {['🔥 Batch 6 Dibuka!', '⭐ 1.200+ Member Aktif', '💰 100M+ Total Views', '🎯 Rating 4.9/5', '👑 Grup VIP Lifetime', '🚀 Update Modul 2026', '🤝 FB PRO · Endorse · Jasa Konten', '🔥 Batch 6 Dibuka!', '⭐ 1.200+ Member Aktif', '💰 100M+ Total Views', '🎯 Rating 4.9/5', '👑 Grup VIP Lifetime', '🚀 Update Modul 2026', '🤝 FB PRO · Endorse · Jasa Konten'].map((t, i) => (
                         <span key={i} className="sp-item">{t}</span>
                     ))}
                 </div>
@@ -121,14 +121,14 @@ export default async function HomePage() {
             {/* PROBLEM (Server — murni statis, dibungkus ScrollReveal) */}
             <ScrollReveal style={{ textAlign: 'center' }}>
                 <div className="section-tag">Kenali Masalahnya</div>
-                <h2 className="section-title">Kamu Udah Usaha Keras...<br />Tapi Hasilnya Masih Nol?</h2>
-                <p className="section-sub" style={{ margin: '0 auto 12px' }}>Kalau kamu pernah ngalamin salah satu ini, kamu di tempat yang tepat.</p>
+                <h2 className="section-title">Sudah Usaha Bikin Konten,<br />Tapi Hasilnya Masih Nol?</h2>
+                <p className="section-sub" style={{ margin: '0 auto 12px' }}>Pernah ngalamin salah satu kendala di bawah ini?</p>
                 <div className="problems-grid">
                     {[
-                        { title: '😩 Upload Terus, View Segitu-segitu Aja', desc: 'Rajin posting, ikutin tren, pakai hashtag, tapi viewnya nyangkut di 200-300. Rasanya kayak teriak di ruang kosong.' },
-                        { title: '⏳ Satu Konten Makan Seharian', desc: 'Nulis script, cari footage, edit, caption, upload — habis waktu, habis tenaga. Dan hasilnya? Biasa aja. Capek tapi nggak maju.' },
-                        { title: '🤦 Buka HP, Nggak Tahu Mau Posting Apa', desc: 'Scroll FYP berjam-jam nyari inspirasi, akhirnya nggak jadi posting. Konsistensi jadi mimpi. Follower nggak tumbuh.' },
-                        { title: '💸 Punya Follower Tapi Rekening Kosong', desc: 'Sudah ribuan follower tapi tidak ada yang masuk ke dompet. Orang lain udah narik dollar, kamu masih bingung mulai dari mana.' },
+                        { title: '😩 View Mentok 200-an', desc: 'Upload tiap hari, ikut tren, tapi video tetap sepi dan gak ada yang nonton.' },
+                        { title: '⏳ Bikin Konten Seharian', desc: 'Nulis script, cari bahan, edit berjam-jam — tenaga habis tapi hasilnya nihil.' },
+                        { title: '🤦 Bingung Mau Posting Apa', desc: 'Scroll medsos berjam-jam cari ide, akhirnya malah gak jadi posting sama sekali.' },
+                        { title: '💸 Follower Ada, Uang Nol', desc: 'Punya ribuan follower tapi bingung cara monetisasi & cairkan dollar ke rekening.' },
                     ].map(p => (
                         <div key={p.title} className="problem-card clay-card">
                             <div className="problem-title">{p.title}</div>
@@ -138,10 +138,10 @@ export default async function HomePage() {
                 </div>
                 <div className="agitate-box">
                     <p className="agitate-title">
-                        Setiap hari tanpa strategi yang benar = uang yang kamu tinggalkan di meja.
+                        Stop buang waktu bikin konten tanpa formula yang jelas.
                     </p>
                     <p className="agitate-desc">
-                        Kreator lain yang dulu levelnya sama denganmu, sekarang udah narik <strong>ribuan dollar dari FB PRO</strong>, dapat job endorse, dan terima order jasa konten tiap bulan. Bedanya cuma satu: mereka tahu formula yang tepat. Cek sendiri di Instagram: <strong>#duniakontenmember</strong> — dan kamu bisa belajar itu hari ini, hanya <strong>{fmtRp(pricing.hargaPromo)}</strong>.
+                        Kreator lain sudah gajian <strong>ribuan dollar dari FB PRO</strong> dengan modal HP & AI. Sekarang giliranmu mulai dengan strategi yang tepat — hanya <strong>{fmtRp(pricing.hargaPromo)}</strong>.
                     </p>
                 </div>
             </ScrollReveal>
@@ -157,14 +157,14 @@ export default async function HomePage() {
 
             {/* MODULES (Server — murni statis) */}
             <ScrollReveal id="modules">
-                <div className="section-tag">Kurikulum Lengkap</div>
-                <h2 className="section-title">6 Modul VIDEO yang<br />Langsung Bisa Kamu Eksekusi</h2>
-                <p className="section-sub">Sistem belajar berbasis <strong>video modul</strong> — fleksibel, bisa diulang kapan saja, dan selalu diperbarui jika ada strategi atau tools baru. Bukan teori kosong.</p>
+                <div className="section-tag">Kurikulum Praktis</div>
+                <h2 className="section-title">6 Modul VIDEO Siap Eksekusi<br />Dari Nol Sampai Cuan</h2>
+                <p className="section-sub">Format <strong>video modul to-the-point</strong> — fleksibel, bisa diulang kapan saja, dan selalu diupdate gratis.</p>
                 <div className="video-module-badge-wrap">
                     <span className="video-module-badge">🎥 Video Modul</span>
                     <span className="video-module-badge">♾️ Akses Lifetime</span>
-                    <span className="video-module-badge">🔄 Selalu Update</span>
-                    <span className="video-module-badge">📱 Bisa Lewat HP</span>
+                    <span className="video-module-badge">🔄 Update Gratis</span>
+                    <span className="video-module-badge">📱 Cukup Pakai HP</span>
                 </div>
                 <div className="modules-grid">
                     {MODULES.map(m => (
@@ -189,15 +189,15 @@ export default async function HomePage() {
             {/* WHO IS THIS FOR (Server — murni statis) */}
             <ScrollReveal style={{ textAlign: 'center' }}>
                 <div className="section-tag">Untuk Siapa?</div>
-                <h2 className="section-title">Kelas Ini Cocok Banget<br />Buat Kamu Yang...</h2>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginTop: 32 }}>
+                <h2 className="section-title">Kelas Ini Sangat Cocok<br />Buat Kamu Yang...</h2>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginTop: 28 }}>
                     {[
-                        { text: 'Pemula yang belum pernah bikin konten sama sekali' },
-                        { text: 'Hanya punya HP, belum punya kamera atau laptop mahal' },
-                        { text: 'Sibuk tapi mau hasilkan income tambahan dari konten' },
-                        { text: 'Mau monetisasi dan earning dollar dari FB PRO' },
-                        { text: 'Udah punya konten tapi mau scale lebih cepat dengan AI' },
-                        { text: 'UMKM atau bisnis yang butuh konten marketing murah dan cepat' },
+                        { text: '🔰 Pemula dari nol (tanpa skill editing)' },
+                        { text: '📱 Cukup modal HP (tanpa laptop mahal)' },
+                        { text: '⏱️ Mau income sampingan dari rumah' },
+                        { text: '💵 Ingin gajian dollar rutin dari FB PRO' },
+                        { text: '🚀 Kreator yang mau scale cepat pakai AI' },
+                        { text: '🏬 UMKM/Pebisnis butuh konten viral cepat' },
                     ].map((item, i) => (
                         <div key={i} className="clay-card who-card">
                             <p className="who-card-text">{item.text}</p>
@@ -215,36 +215,35 @@ export default async function HomePage() {
 
             {/* VIP GROUP SPOTLIGHT (Server — murni statis) */}
             <ScrollReveal className="vip-section">
-                <div className="vip-inner">
-                    <div className="vip-left">
-                        <div className="section-tag" style={{ background: 'rgba(199,125,255,0.15)', border: '1.5px solid rgba(199,125,255,0.4)', color: '#c77dff' }}>Eksklusif Member</div>
-                        <h2 className="section-title" style={{ color: '#fff' }}>Grup VIP Diskusi<br /><span style={{ color: '#c77dff' }}>Lifetime Access</span></h2>
-                        <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '.97rem', lineHeight: 1.75, marginBottom: 28 }}>
-                            Setelah join, kamu langsung masuk ke <strong style={{ color: '#fff' }}>komunitas eksklusif member Dunia Konten</strong>. Bukan grup biasa — aktif setiap hari dengan diskusi strategi, update algoritma terbaru, dan tanya jawab langsung bersama mentor.
-                        </p>
-                        <div className="vip-features">
-                            {['💬 Diskusi Strategi Konten Setiap Hari', '🔔 Update Algoritma & Tools Terbaru', '🎯 Tanya Jawab Langsung dengan Mentor', '🤝 Networking dengan 1.000+ Member Aktif', '♾️ Akses Seumur Hidup, Tidak Ada Biaya Tambahan'].map(f => (
-                                <div key={f} className="vip-feature-item">{f}</div>
-                            ))}
+                <div className="section-tag" style={{ background: 'rgba(199,125,255,0.15)', border: '1.5px solid rgba(199,125,255,0.4)', color: '#c77dff', display: 'inline-block' }}>Eksklusif Member</div>
+                <h2 className="section-title" style={{ color: '#fff', marginTop: 12 }}>Grup VIP Komunitas<br /><span style={{ color: '#c77dff' }}>3.100+ Member Aktif</span></h2>
+                
+                {/* Photo in the center / top */}
+                <div className="vip-photo-wrap">
+                    <div className="vip-photo-card">
+                        <Image
+                            src="/vip-group.png"
+                            alt="Grup VIP Komunitas Dunia Konten 3.151 Member"
+                            width={280}
+                            height={180}
+                            style={{ width: '100%', height: 'auto', borderRadius: 14, display: 'block' }}
+                            loading="lazy"
+                            quality={90}
+                        />
+                        <div className="vip-photo-badge">
+                            🟢 3.151+ Member · 104 Online
                         </div>
                     </div>
-                    <div className="vip-right">
-                        <div className="vip-mockup">
-                            <div className="vip-mockup-header">
-                                <span className="vip-mockup-dot" style={{ background: '#ff5f57' }} />
-                                <span className="vip-mockup-dot" style={{ background: '#febc2e' }} />
-                                <span className="vip-mockup-dot" style={{ background: '#28c840' }} />
-                                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '.75rem', marginLeft: 8 }}>Grup VIP Dunia Konten</span>
-                            </div>
-                            {[{ from: 'Mentor', msg: 'Update: algoritma FB baru lebih favor video 60 detik ke atas. Coba format ini minggu ini 🚀', time: '09:14', isMe: false }, { from: 'Andi P.', msg: 'Mantap kak! Langsung coba, views naik 3x dalam 2 hari 🔥', time: '09:21', isMe: false }, { from: 'Kamu', msg: 'Gue juga baru upload pake format baru, masih nunggu hasilnya nih', time: '09:35', isMe: true }, { from: 'Mentor', msg: 'Sabar, biasanya algoritma butuh 24-48 jam index. Share hasilnya ya! 💪', time: '09:40', isMe: false }].map((m, i) => (
-                                <div key={i} className={`vip-msg ${m.isMe ? 'vip-msg-me' : ''}`}>
-                                    {!m.isMe && <div className="vip-msg-from">{m.from}</div>}
-                                    <div className="vip-msg-bubble">{m.msg}</div>
-                                    <div className="vip-msg-time">{m.time}</div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                </div>
+
+                <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '.95rem', lineHeight: 1.65, maxWidth: 640, margin: '0 auto' }}>
+                    Akses seumur hidup ke komunitas eksklusif Dunia Konten. Diskusi strategi, update algoritma terbaru, dan tanya jawab langsung bareng mentor.
+                </p>
+
+                <div className="vip-features-grid">
+                    {['💬 Diskusi Strategi & Ide Konten Tiap Hari', '🔔 Bocoran Update Algoritma FB & Medsos', '🎯 Tanya Jawab Langsung Bareng Mentor', '🤝 Networking 3.100+ Kreator Aktif', '♾️ Akses Seumur Hidup Tanpa Iuran'].map(f => (
+                        <div key={f} className="vip-feature-item">{f}</div>
+                    ))}
                 </div>
             </ScrollReveal>
 
@@ -252,9 +251,9 @@ export default async function HomePage() {
 
             {/* MONETISASI PATHS (Server — murni statis) */}
             <ScrollReveal style={{ textAlign: 'center' }}>
-                <div className="section-tag">Cara Menghasilkan Uang</div>
-                <h2 className="section-title">6 Jalur Monetisasi<br />dari Satu Skill Konten AI</h2>
-                <p className="section-sub" style={{ margin: '0 auto 36px' }}>Kamu tidak cuma belajar bikin konten — kamu belajar mengubah skill itu menjadi <strong>banyak sumber income</strong> yang bisa jalan bersamaan.</p>
+                <div className="section-tag">Jalur Penghasilan</div>
+                <h2 className="section-title">6 Cara Hasilkan Uang<br />dari 1 Skill Konten AI</h2>
+                <p className="section-sub" style={{ margin: '0 auto 32px' }}>Satu skill untuk membuka banyak keran penghasilan secara bersamaan.</p>
                 <div className="monetize-grid">
                     {MONETIZE_PATHS.map(m => (
                         <div key={m.title} className="monetize-card" style={{ '--mc-accent': m.color }}>
@@ -320,15 +319,15 @@ export default async function HomePage() {
             {/* INSTRUCTOR (Server — murni statis) */}
             <ScrollReveal style={{ textAlign: 'center' }}>
                 <div className="section-tag">Tentang Mentor</div>
-                <h2 className="section-title">Belajar Langsung dari<br />Kreator yang Udah Buktiin</h2>
+                <h2 className="section-title">Belajar Langsung dari<br />Praktisi yang Sudah Terbukti</h2>
                 <div className="instructor-card">
                     <h3 className="instructor-title">Tim UtaraCreative</h3>
                     <p className="instructor-subtitle">AI Content Strategist & FB PRO Specialist</p>
                     <p className="instructor-bio">
-                        Sudah menghasilkan <strong>100M+ views</strong> dari konten AI. Membantu <strong>500+ alumni</strong> membangun income dari konten dari nol sampai dollar pertama mereka. Spesialisasi di FB PRO monetization dan AI workflow.
+                        Membimbing <strong>1.200+ kreator</strong> dari nol hingga gajian dollar pertama dengan total <strong>100M+ views</strong> dari konten AI faceless.
                     </p>
                     <div className="instructor-stats">
-                        {[['100M+', 'Total Views'], ['500+', 'Alumni'], ['$50K+', 'Revenue Alumni']].map(([n, l]) => (
+                        {[['100M+', 'Total Views'], ['1.200+', 'Alumni Member'], ['$50K+', 'Total Earning Alumni']].map(([n, l]) => (
                             <div key={l} className="instructor-stat">
                                 <div className="instructor-stat-num">{n}</div>
                                 <div className="instructor-stat-label">{l}</div>
@@ -336,7 +335,7 @@ export default async function HomePage() {
                         ))}
                     </div>
                     <div className="instructor-badges">
-                        {['FB PRO Verified', '100M+ Views', 'Top Creator'].map(b => (
+                        {['FB PRO Verified', '100M+ Views', 'Top AI Creator'].map(b => (
                             <span key={b} className="instructor-badge">{b}</span>
                         ))}
                     </div>
@@ -349,8 +348,8 @@ export default async function HomePage() {
             <ScrollReveal className="ig-cta-section">
                 <div className="ig-cta-inner">
                     <div className="ig-cta-icon">📸</div>
-                    <h3 className="ig-cta-title">Masih Ragu? Lihat Sendiri<br />Buktinya di Instagram</h3>
-                    <p className="ig-cta-sub">Lebih dari 1.000 member sudah membuktikan hasilnya. Kamu bisa cek testimonial asli, screenshot view jutaan, dan hasil dollar mereka langsung di Instagram.</p>
+                    <h3 className="ig-cta-title">Lihat Ratusan Bukti Nyata<br />di Instagram</h3>
+                    <p className="ig-cta-sub">Testimonial asli, screenshot jutaan views, dan bukti transfer dollar dari para alumni bisa kamu cek langsung.</p>
                     <div className="ig-cta-hashtag">#duniakontenmember</div>
                     <p style={{ fontSize: '.83rem', color: 'rgba(255,255,255,0.65)', marginTop: 10 }}>Ketik hashtag di atas di kolom pencarian Instagram 👆</p>
                 </div>
@@ -366,16 +365,16 @@ export default async function HomePage() {
             {/* FINAL CTA (Server — murni statis kecuali pricing data dari server) */}
             <ScrollReveal className="final-cta">
                 <div className="final-cta-particles"></div>
-                <h2>Batch 6 Kuota Terbatas.<br />Amankan Seat-mu Sekarang!</h2>
-                <p>Hanya dibuka untuk <strong>{pricing.seatTotal} orang</strong> (Tersisa <strong>{pricing.seatTersisa} seat</strong>). Setelah penuh, harga naik normal ke {fmtRp(pricing.hargaAsli)}. Ambil kesempatanmu hari ini dengan {fmtRp(pricing.hargaPromo)}.</p>
+                <h2>Batch 6 Kuota Terbatas.<br />Amankan Slot Kamu Sekarang!</h2>
+                <p>Tersisa <strong>{pricing.seatTersisa} dari {pricing.seatTotal} seat</strong>. Setelah kuota penuh, harga kembali normal {fmtRp(pricing.hargaAsli)}. Ambil kesempatan promo hari ini hanya {fmtRp(pricing.hargaPromo)}.</p>
                 <Link prefetch={false}
                     href="/checkout"
                     className="btn-clay btn-primary btn-pulse"
-                    style={{ display: 'inline-flex', fontSize: '1.1rem', padding: '18px 44px' }}>
-                    Ya, Saya Mau Join Batch 6 Sekarang →
+                    style={{ display: 'inline-flex', fontSize: '1.08rem', padding: '18px 42px' }}>
+                    ⚡ Ya, Saya Mau Join Batch 6 Sekarang →
                 </Link>
                 <p style={{ marginTop: 16, fontSize: '.82rem', color: '#aaaacc' }}>
-                    Garansi uang kembali (S&K berlaku)&nbsp;·&nbsp; Pembayaran aman &nbsp;·&nbsp; Akses lifetime
+                    Garansi Uang Kembali &nbsp;·&nbsp; Pembayaran 100% Aman &nbsp;·&nbsp; Akses Lifetime
                 </p>
             </ScrollReveal>
 

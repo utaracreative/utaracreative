@@ -75,31 +75,30 @@ export default function HeroSection({ pricing }) {
 
             <div className="hero-badge" style={{ position: 'relative', zIndex: 1 }}>
                 <span className="hero-badge-dot" />
-                🚀 Batch 6 Resmi Dibuka · Tersisa <strong>&nbsp;{pricing.seatTersisa} dari {pricing.seatTotal} Seat&nbsp;</strong>
+                🔥 Batch 6 Dibuka · Tersisa <strong>&nbsp;{pricing.seatTersisa} dari {pricing.seatTotal} Seat&nbsp;</strong>
             </div>
 
-            <h1 className="clay-headline" style={{ position: 'relative', zIndex: 1, lineHeight: 1.15, marginBottom: '24px' }}>
-                Satu Skill AI yang Bikin<br />
-                Kontenmu <strong>Jutaan View</strong> dan<br />
-                <span className="text-gradient-primary">Hasilkan Uang Nyata</span>
+            <h1 className="clay-headline" style={{ position: 'relative', zIndex: 1, lineHeight: 1.15, marginBottom: '20px' }}>
+                Bikin Video AI <strong>Jutaan View</strong> &<br />
+                <span className="text-gradient-primary">Gajian Dollar Tiap Bulan</span>
             </h1>
 
             <p className="hero-sub" style={{ position: 'relative', zIndex: 1 }}>
-                Bergabung bersama <strong>1.200+ member</strong> yang sudah membuktikan. Pelajari cara produksi konten viral dengan AI, monetisasi dari FB PRO, endorse, hingga jasa konten — hanya modal HP.
+                Kuasai cara bikin video viral faceless (tanpa wajah) dengan AI. Monetisasi dari FB PRO, endorse & jasa konten — cukup modal HP.
             </p>
 
             <div className="hero-btns" style={{ position: 'relative', zIndex: 1 }}>
-                <a href="#pricing" className="btn-clay btn-primary btn-pulse">Daftar Batch 6 Sekarang</a>
-                <a href="#modules" className="btn-clay btn-secondary">Lihat Kurikulum Modul</a>
+                <a href="#pricing" className="btn-clay btn-primary btn-pulse">⚡ Amankan Slot Batch 6 →</a>
+                <a href="#modules" className="btn-clay btn-secondary">📺 Intip Modul Video</a>
             </div>
 
             {/* Stats */}
             <div className="stats" ref={statsRef} style={{ position: 'relative', zIndex: 1 }}>
                 {[
-                    { num: 1000, suffix: '+', label: 'Member Aktif' },
-                    { num: 100, suffix: 'M+', label: 'Total View Alumni' },
+                    { num: 1200, suffix: '+', label: 'Member Aktif' },
+                    { num: 100, suffix: 'M+', label: 'Total Views' },
                     { num: 4.9, suffix: ' ⭐', label: 'Rating Kelas', isFloat: true },
-                    { num: 1200, prefix: '$', label: 'Avg Income/Bulan' },
+                    { num: 1200, prefix: '$', suffix: '+', label: 'Avg Earning/Bulan' },
                 ].map(s => (
                     <StatCard key={s.label} {...s} started={statsVisible} />
                 ))}
@@ -107,7 +106,7 @@ export default function HeroSection({ pricing }) {
 
             {/* Trust bar */}
             <div className="trust-bar" style={{ position: 'relative', zIndex: 1 }}>
-                <div className="trust-label">Platform yang diajarkan:</div>
+                <div className="trust-label">Platform yang dipelajari:</div>
                 <div className="trust-logos">
                     {PLATFORMS.map(p => (
                         <div key={p.name} className="trust-badge" style={{ '--p-color': p.color }}>

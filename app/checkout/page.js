@@ -55,16 +55,37 @@ export default function CheckoutPage() {
     }, []);
 
     useEffect(() => {
-        fetch('/api/banks').then(r => r.json()).then(d => setBanks(d.banks || []));
-        fetch('/api/public-settings').then(r => r.json()).then(d => {
-            const s = d.settings || {};
-            setPixelId(s.pixelId || '');
-            setPricing(prev => ({
-                hargaAsli: s.hargaAsli ? Number(s.hargaAsli) : prev.hargaAsli,
-                hargaPromo: s.hargaPromo ? Number(s.hargaPromo) : prev.hargaPromo,
-                namaKelas: s.namaKelas || prev.namaKelas,
-            }));
-        }).catch(() => { });
+        fetch('/api/banks')
+            .then(r => r.json())
+            .then(d => {
+                const list = d.banks || [];
+                setBanks(list);
+                if (list.length > 0) {
+                    setForm(prev => ({ ...prev, bankId: prev.bankId || list[0]._id }));
+                }
+            })
+            .catch(() => {});
+
+        fetch('/api/public-settings')
+            .then(r => r.json())
+            .then(d => {
+                const s = d.settings || {};
+                setPixelId(s.pixelId || '');
+                setPricing(prev => ({
+                    hargaAsli: s.hargaAsli ? Number(s.hargaAsli) : prev.hargaAsli,
+                    hargaPromo: s.hargaPromo ? Number(s.hargaPromo) : prev.hargaPromo,
+                    namaKelas: s.namaKelas || prev.namaKelas,
+                }));
+            })
+            .catch(() => { });
+
+        // Track InitiateCheckout on page view
+        if (typeof window !== 'undefined') {
+            const t = setTimeout(() => {
+                if (window.fbq) window.fbq('track', 'InitiateCheckout');
+            }, 500);
+            return () => clearTimeout(t);
+        }
     }, []);
 
     const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -73,47 +94,51 @@ export default function CheckoutPage() {
         e.preventDefault();
         setError('');
 
-        if (typeof window !== 'undefined') {
-            const checkFbq = setInterval(() => {
-                if (window.fbq) {
-                    // Pixel sudah di-init oleh MetaPixel component, langsung track event
-                    window.fbq('track', 'InitiateCheckout');
-                    clearInterval(checkFbq);
-                }
-            }, 100);
+        const cleanName = form.name.trim();
+        const cleanEmail = form.email.trim().toLowerCase();
+        const cleanPhone = form.phone.replace(/[^0-9+]/g, '');
 
-            // Timeout after 3 seconds so it doesn't run forever
-            setTimeout(() => clearInterval(checkFbq), 3000);
-        }
-        if (!form.name || !form.email || !form.phone || !form.bankId) {
-            setError('Semua field harus diisi.');
+        if (!cleanName || !cleanEmail || !cleanPhone || !form.bankId) {
+            setError('Semua data wajib diisi. Silakan lengkapi form di bawah.');
             return;
         }
+
         // Validasi format email
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(form.email)) {
-            setError('Format email tidak valid. Pastikan alamat email kamu benar ya, karena akses kelas dikirim ke email ini.');
+        if (!emailRegex.test(cleanEmail)) {
+            setError('Format email tidak valid. Pastikan alamat email benar untuk menerima akses kelas.');
             return;
         }
+
         // Validasi panjang minimum nomor WhatsApp
-        if (form.phone.replace(/\D/g, '').length < 10) {
-            setError('Nomor WhatsApp terlalu pendek. Pastikan nomor dimasukkan dengan benar (minimal 10 digit).');
+        if (cleanPhone.replace(/\D/g, '').length < 10) {
+            setError('Nomor WhatsApp terlalu pendek. Masukkan minimal 10 digit nomor aktif.');
             return;
         }
-        // Validasi nama minimal 2 kata atau 3 karakter
-        if (form.name.trim().length < 3) {
+
+        // Validasi nama minimal 3 karakter
+        if (cleanName.length < 3) {
             setError('Nama terlalu pendek. Masukkan nama lengkap kamu.');
             return;
         }
+
         setLoading(true);
         try {
             const res = await fetch('/api/orders', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...form, source: utmSource }),
+                body: JSON.stringify({
+                    name: cleanName,
+                    email: cleanEmail,
+                    phone: cleanPhone,
+                    bankId: form.bankId,
+                    productName: pricing.namaKelas,
+                    customAmount: pricing.hargaPromo,
+                    source: utmSource,
+                }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Gagal membuat order');
+            if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan. Silakan coba lagi.');
             router.push(`/payment/${data.orderId}`);
         } catch (err) {
             setError(err.message);
@@ -134,15 +159,15 @@ export default function CheckoutPage() {
                 </div>
             </nav>
 
-            <div style={{ padding: '36px 5% 60px', maxWidth: 560, margin: '0 auto', width: '100%' }}>
+            <div style={{ padding: '32px 5% 60px', maxWidth: 560, margin: '0 auto', width: '100%' }}>
 
                 {/* Progress Stepper */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 32 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 28 }}>
                     {STEPS.map((s, i) => (
                         <div key={s} style={{ display: 'flex', alignItems: 'center' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                                 <div style={{
-                                    width: 38, height: 38, borderRadius: '50%',
+                                    width: 36, height: 36, borderRadius: '50%',
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     background: i === 0 ? 'linear-gradient(135deg, var(--accent-cyan), var(--accent-purple))' : 'rgba(255,255,255,0.06)',
                                     color: i === 0 ? '#060818' : 'var(--muted)',
@@ -154,41 +179,41 @@ export default function CheckoutPage() {
                                 <span style={{ fontSize: '.74rem', fontWeight: i === 0 ? 800 : 600, color: i === 0 ? 'var(--accent-cyan)' : 'var(--muted)', whiteSpace: 'nowrap' }}>{s}</span>
                             </div>
                             {i < STEPS.length - 1 && (
-                                <div style={{ width: 50, height: 2, background: 'rgba(255,255,255,0.1)', margin: '0 8px', marginBottom: 18 }} />
+                                <div style={{ width: 44, height: 2, background: 'rgba(255,255,255,0.1)', margin: '0 8px', marginBottom: 18 }} />
                             )}
                         </div>
                     ))}
                 </div>
 
                 {/* Order Summary */}
-                <div style={{ background: 'linear-gradient(145deg, rgba(22,28,58,0.85), rgba(14,18,38,0.95))', border: '1px solid rgba(0,242,254,0.25)', borderRadius: 22, padding: '22px 24px', marginBottom: 24, boxShadow: '0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(0,242,254,0.1)', position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)' }}>
+                <div style={{ background: 'linear-gradient(145deg, rgba(22,28,58,0.85), rgba(14,18,38,0.95))', border: '1px solid rgba(0,242,254,0.25)', borderRadius: 20, padding: '20px 22px', marginBottom: 22, boxShadow: '0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(0,242,254,0.1)', position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)' }}>
                     <div style={{ position: 'absolute', top: -20, right: -20, fontSize: '5rem', opacity: .06, pointerEvents: 'none' }}>🎓</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                         <div>
-                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.1rem', color: '#ffffff', marginBottom: 6 }}>{pricing.namaKelas}</div>
-                            <div style={{ fontSize: '.82rem', color: 'var(--text2)', lineHeight: 1.6 }}>
-                                Akses seumur hidup &nbsp;·&nbsp; 5 bonus eksklusif<br />
-                                Update materi gratis &nbsp;·&nbsp; Grup VIP Kreator
+                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.05rem', color: '#ffffff', marginBottom: 4 }}>{pricing.namaKelas}</div>
+                            <div style={{ fontSize: '.8rem', color: 'var(--text2)', lineHeight: 1.5 }}>
+                                Akses Seumur Hidup &nbsp;·&nbsp; 5 Bonus Eksklusif<br />
+                                Update Materi Gratis &nbsp;·&nbsp; Grup VIP Diskusi
                             </div>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                            <div style={{ textDecoration: 'line-through', color: '#9098be', fontSize: '.88rem', fontWeight: 600, marginBottom: 2 }}>{fmtRp(pricing.hargaAsli)}</div>
-                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.65rem', color: '#00f2fe', lineHeight: 1.1, textShadow: '0 0 16px rgba(0,242,254,0.45)' }}>{fmtRp(pricing.hargaPromo)}</div>
-                            <div style={{ fontSize: '.75rem', color: '#00f5a0', fontWeight: 800, marginTop: 3 }}>+ kode unik</div>
+                            <div style={{ textDecoration: 'line-through', color: '#9098be', fontSize: '.84rem', fontWeight: 600, marginBottom: 2 }}>{fmtRp(pricing.hargaAsli)}</div>
+                            <div style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.55rem', color: '#00f2fe', lineHeight: 1.1, textShadow: '0 0 16px rgba(0,242,254,0.45)' }}>{fmtRp(pricing.hargaPromo)}</div>
+                            <div style={{ fontSize: '.72rem', color: '#00f5a0', fontWeight: 800, marginTop: 2 }}>+ kode unik</div>
                         </div>
                     </div>
-                    <div style={{ marginTop: 14, padding: '10px 14px', background: 'rgba(0,245,160,0.12)', border: '1px solid rgba(0,245,160,0.3)', borderRadius: 12, fontSize: '.84rem', color: '#00f5a0', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                        Bonus <span style={{ textDecoration: 'line-through', color: '#8890b5' }}>Rp 871.000</span> <strong style={{ color: '#ffffff', background: '#00f5a0', color: '#060818', padding: '2px 8px', borderRadius: '6px', fontWeight: 900, fontSize: '.78rem' }}>GRATIS</strong> sudah termasuk
+                    <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(0,245,160,0.12)', border: '1px solid rgba(0,245,160,0.3)', borderRadius: 10, fontSize: '.8rem', color: '#00f5a0', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        🎁 Total bonus senilai <span style={{ textDecoration: 'line-through', color: '#8890b5' }}>Rp 1.468.000</span> <strong style={{ background: '#00f5a0', color: '#060818', padding: '2px 6px', borderRadius: '4px', fontWeight: 900, fontSize: '.74rem' }}>GRATIS</strong> sudah termasuk
                     </div>
                 </div>
 
                 {/* Form */}
                 <div className="form-card">
-                    <h2 style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.3rem', marginBottom: 4, color: '#ffffff' }}>Data Pemesanan</h2>
-                    <p style={{ color: 'var(--text2)', fontSize: '.88rem', marginBottom: 24 }}>Isi data dengan benar - email dipakai untuk kirim akses kelas.</p>
+                    <h2 style={{ fontFamily: 'Nunito', fontWeight: 900, fontSize: '1.25rem', marginBottom: 2, color: '#ffffff' }}>Data Pemesanan</h2>
+                    <p style={{ color: 'var(--text2)', fontSize: '.84rem', marginBottom: 20 }}>Akses kelas & link VIP langsung dikirim ke email kamu.</p>
 
                     {error && (
-                        <div style={{ background: 'rgba(255,71,87,0.12)', border: '1px solid rgba(255,71,87,0.35)', borderRadius: 12, padding: '12px 16px', marginBottom: 18, color: '#ff6b81', fontSize: '.88rem', fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <div style={{ background: 'rgba(255,71,87,0.12)', border: '1px solid rgba(255,71,87,0.35)', borderRadius: 12, padding: '12px 14px', marginBottom: 16, color: '#ff6b81', fontSize: '.86rem', fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center' }}>
                             ⚠️ {error}
                         </div>
                     )}
@@ -203,7 +228,7 @@ export default function CheckoutPage() {
 
                         {/* Email */}
                         <div className="form-group">
-                            <label className="form-label" style={{ color: '#ffffff' }}>📧 Email Aktif * <span style={{ fontWeight: 500, color: 'var(--muted)', fontSize: '.78rem' }}>(untuk kirim akses kelas)</span></label>
+                            <label className="form-label" style={{ color: '#ffffff' }}>📧 Email Aktif * <span style={{ fontWeight: 500, color: 'var(--muted)', fontSize: '.76rem' }}>(untuk kirim akses)</span></label>
                             <input className="form-input" type="email" placeholder="contoh: rizky@gmail.com"
                                 value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
                         </div>
@@ -212,42 +237,43 @@ export default function CheckoutPage() {
                         <div className="form-group">
                             <label className="form-label" style={{ color: '#ffffff' }}>📱 Nomor WhatsApp *</label>
                             <input className="form-input" type="text" inputMode="tel" placeholder="contoh: 08123456789"
-                                maxLength={15} autoComplete="tel"
+                                maxLength={16} autoComplete="tel"
                                 value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value.replace(/[^0-9+]/g, '') })} />
                         </div>
 
                         {/* Bank Cards */}
-                        <div className="form-group" style={{ marginBottom: 28 }}>
-                            <label className="form-label" style={{ marginBottom: 14, color: '#ffffff' }}>🏦 Pilih Bank Transfer *</label>
+                        <div className="form-group" style={{ marginBottom: 24 }}>
+                            <label className="form-label" style={{ marginBottom: 10, color: '#ffffff' }}>🏦 Pilih Bank Transfer *</label>
                             {banks.length === 0 ? (
-                                <p style={{ fontSize: '.84rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.04)', padding: 16, borderRadius: 12, border: '1px solid var(--border-glass)' }}>⚠️ Belum ada bank terdaftar. Hubungi admin.</p>
+                                <p style={{ fontSize: '.84rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.04)', padding: 14, borderRadius: 12, border: '1px solid var(--border-glass)' }}>⏳ Memuat pilihan bank transfer...</p>
                             ) : (
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
                                     {banks.map(b => {
                                         const isSelected = form.bankId === b._id;
                                         return (
                                             <div key={b._id}
                                                 onClick={() => setForm({ ...form, bankId: b._id })}
                                                 style={{
-                                                    padding: '14px',
-                                                    background: isSelected ? 'rgba(0, 242, 254, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+                                                    padding: '12px 14px',
+                                                    background: isSelected ? 'rgba(0, 242, 254, 0.14)' : 'rgba(255, 255, 255, 0.04)',
                                                     border: `1.5px solid ${isSelected ? 'var(--accent-cyan)' : 'var(--border-glass)'}`,
-                                                    borderRadius: 16,
+                                                    borderRadius: 14,
                                                     cursor: 'pointer',
                                                     display: 'flex',
                                                     alignItems: 'center',
-                                                    gap: 12,
-                                                    boxShadow: isSelected ? '0 0 20px rgba(0,242,254,0.25)' : 'none',
-                                                    transition: 'all .25s cubic-bezier(0.4, 0, 0.2, 1)',
-                                                    transform: isSelected ? 'scale(1.02)' : 'scale(1)'
+                                                    gap: 10,
+                                                    boxShadow: isSelected ? '0 0 18px rgba(0,242,254,0.3)' : 'none',
+                                                    transition: 'all .2s ease',
+                                                    transform: isSelected ? 'scale(1.01)' : 'scale(1)'
                                                 }}>
-                                                <div style={{ width: 40, height: 40, borderRadius: 10, background: isSelected ? 'rgba(0,242,254,0.2)' : 'rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', flexShrink: 0 }}>
+                                                <div style={{ width: 36, height: 36, borderRadius: 8, background: isSelected ? 'rgba(0,242,254,0.2)' : 'rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', flexShrink: 0 }}>
                                                     {b.logoEmoji || '🏦'}
                                                 </div>
-                                                <div style={{ overflow: 'hidden' }}>
-                                                    <div style={{ fontWeight: 800, fontSize: '.92rem', color: '#ffffff', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{b.bankName}</div>
-                                                    <div style={{ fontSize: '.72rem', color: 'var(--text2)', marginTop: 2, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>a.n {b.accountHolder}</div>
+                                                <div style={{ overflow: 'hidden', flex: 1 }}>
+                                                    <div style={{ fontWeight: 800, fontSize: '.88rem', color: '#ffffff', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{b.bankName}</div>
+                                                    <div style={{ fontSize: '.7rem', color: 'var(--text2)', marginTop: 1, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>a.n {b.accountHolder}</div>
                                                 </div>
+                                                {isSelected && <span style={{ color: '#00f5a0', fontSize: '1rem', fontWeight: 900 }}>✓</span>}
                                             </div>
                                         );
                                     })}
@@ -256,26 +282,26 @@ export default function CheckoutPage() {
                         </div>
 
                         {/* Unique code info */}
-                        <div style={{ background: 'rgba(0,242,254,0.06)', borderRadius: 14, padding: '14px 16px', marginBottom: 24, border: '1.5px dashed rgba(0,242,254,0.3)' }}>
-                            <p style={{ fontSize: '.84rem', color: 'var(--text2)', lineHeight: 1.65 }}>
-                                💡 <strong style={{ color: '#ffffff' }}>Kode Unik:</strong> Setiap order mendapat 3 digit kode unik di akhir nominal transfer (misal Rp 149.<strong style={{ color: 'var(--accent-cyan)' }}>247</strong>). Ini memudahkan verifikasi pembayaranmu.
+                        <div style={{ background: 'rgba(0,242,254,0.06)', borderRadius: 12, padding: '12px 14px', marginBottom: 20, border: '1.5px dashed rgba(0,242,254,0.3)' }}>
+                            <p style={{ fontSize: '.81rem', color: 'var(--text2)', lineHeight: 1.6 }}>
+                                💡 <strong style={{ color: '#ffffff' }}>Kode Unik:</strong> Nominal transfer menyertakan 3 digit unik (misal: Rp 149.<strong style={{ color: 'var(--accent-cyan)' }}>247</strong>) agar pesananmu terverifikasi otomatis.
                             </p>
                         </div>
 
                         <button type="submit" className="btn-clay btn-primary" disabled={loading}
-                            style={{ width: '100%', fontSize: '1.05rem', padding: '16px 24px', opacity: loading ? .7 : 1, position: 'relative', overflow: 'hidden' }}>
+                            style={{ width: '100%', fontSize: '1.02rem', padding: '15px 20px', opacity: loading ? .7 : 1, position: 'relative', overflow: 'hidden' }}>
                             {loading ? (
                                 <span style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center' }}>
                                     <span style={{ display: 'inline-block', width: 18, height: 18, border: '2.5px solid rgba(6,8,24,.4)', borderTopColor: '#060818', borderRadius: '50%', animation: 'spinLoader .7s linear infinite' }} />
-                                    Memproses...
+                                    Memproses Pesanan...
                                 </span>
                             ) : '🔒 Lanjut ke Pembayaran →'}
                         </button>
                     </form>
                 </div>
 
-                <p style={{ textAlign: 'center', marginTop: 18, fontSize: '.8rem', color: 'var(--muted)', lineHeight: 1.8 }}>
-                    🛡️ Data kamu aman &nbsp;·&nbsp; 🔒 Enkripsi SSL &nbsp;·&nbsp; ✅ Garansi uang kembali (S&K berlaku)
+                <p style={{ textAlign: 'center', marginTop: 16, fontSize: '.78rem', color: 'var(--muted)', lineHeight: 1.7 }}>
+                    🛡️ Data kamu aman &nbsp;·&nbsp; 🔒 Enkripsi SSL &nbsp;·&nbsp; ✅ Garansi Uang Kembali
                 </p>
             </div>
 
