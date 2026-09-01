@@ -72,6 +72,24 @@ export default function PaymentPage({ params }) {
         return () => clearInterval(interval);
     }, [params.id]);
 
+    useEffect(() => {
+        if (!order || typeof window === 'undefined' || !window.fbq) return;
+
+        if (order.status === 'approved') {
+            window.fbq('track', 'Purchase', {
+                content_name: order.productName || 'Kelas Dunia Konten Batch 6',
+                value: order.totalAmount,
+                currency: 'IDR',
+            }, { eventID: order._id });
+        } else {
+            window.fbq('track', 'AddPaymentInfo', {
+                content_name: order.productName || 'Kelas Dunia Konten Batch 6',
+                value: order.totalAmount,
+                currency: 'IDR',
+            });
+        }
+    }, [order?.status, order?._id]);
+
     const handleCopy = async (text, type) => {
         await navigator.clipboard?.writeText(text);
         setCopied(type);

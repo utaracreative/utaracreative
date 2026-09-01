@@ -82,7 +82,14 @@ export default function CheckoutPage() {
         // Track InitiateCheckout on page view
         if (typeof window !== 'undefined') {
             const t = setTimeout(() => {
-                if (window.fbq) window.fbq('track', 'InitiateCheckout');
+                if (window.fbq) {
+                    window.fbq('track', 'InitiateCheckout', {
+                        content_name: 'Kelas Dunia Konten Batch 6',
+                        currency: 'IDR',
+                        value: 149000,
+                        num_items: 1,
+                    });
+                }
             }, 500);
             return () => clearTimeout(t);
         }
@@ -139,6 +146,16 @@ export default function CheckoutPage() {
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan. Silakan coba lagi.');
+
+            // Track AddPaymentInfo on successful submit
+            if (typeof window !== 'undefined' && window.fbq) {
+                window.fbq('track', 'AddPaymentInfo', {
+                    content_name: pricing.namaKelas || 'Kelas Dunia Konten Batch 6',
+                    currency: 'IDR',
+                    value: pricing.hargaPromo || 149000,
+                });
+            }
+
             router.push(`/payment/${data.orderId}`);
         } catch (err) {
             setError(err.message);

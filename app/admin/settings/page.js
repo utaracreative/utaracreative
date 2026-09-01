@@ -18,6 +18,7 @@ export default function AdminSettingsPage() {
     const [testingTelegram, setTestingTelegram] = useState(false);
     const [testingTelegram2, setTestingTelegram2] = useState(false);
     const [testingEmail, setTestingEmail] = useState(false);
+    const [testingFacebook, setTestingFacebook] = useState(false);
 
     const showToast = (msg, type = 'ok') => { setToast(msg); setToastType(type); setTimeout(() => setToast(''), 3500); };
 
@@ -142,6 +143,34 @@ export default function AdminSettingsPage() {
         }
     };
 
+    const handleTestFacebook = async () => {
+        if (!settings.pixelId || !settings.pixelAccessToken) {
+            showToast('⚠️ Isi Pixel ID dan Access Token dulu', 'err');
+            return;
+        }
+        setTestingFacebook(true);
+        try {
+            const res = await fetch('/api/settings/test-facebook', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    pixelId: settings.pixelId,
+                    pixelAccessToken: settings.pixelAccessToken,
+                    pixelTestEventCode: settings.pixelTestEventCode,
+                }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('✅ Test event Purchase berhasil dikirim ke Meta Events Manager!');
+            } else {
+                showToast(`⚠️ Gagal: ${data.error}`, 'err');
+            }
+        } catch {
+            showToast('⚠️ Error saat mengirim test event', 'err');
+        }
+        setTestingFacebook(false);
+    };
+
     const handleAddBank = async e => {
         e.preventDefault();
         if (!bankForm.bankName || !bankForm.accountNumber || !bankForm.accountHolder) {
@@ -252,8 +281,23 @@ export default function AdminSettingsPage() {
                             <input className="form-input" placeholder="TEST12345" value={settings.pixelTestEventCode || ''} onChange={e => set('pixelTestEventCode', e.target.value)} />
                             <p style={{ fontSize: '.75rem', color: 'var(--muted)', marginTop: 4 }}>Kosongkan saat sudah production. Gunakan untuk testing di Test Events.</p>
                         </div>
-                        <div style={{ background: '#e8f8ee', border: '1.5px solid rgba(107,203,119,.3)', borderRadius: 12, padding: '14px 16px', fontSize: '.83rem', color: '#1a6a40' }}>
-                            ✅ Event <strong>Purchase</strong> akan otomatis dikirim setelah admin approve order, termasuk nilai transaksi dan email (hashed SHA-256).
+                        <div style={{ background: '#e8f8ee', border: '1.5px solid rgba(107,203,119,.3)', borderRadius: 12, padding: '14px 16px', fontSize: '.83rem', color: '#1a6a40', marginBottom: 18 }}>
+                            ✅ Event <strong>Purchase</strong> akan otomatis dikirim setelah admin approve order via Server Conversions API, termasuk nilai transaksi, deduplication ID, dan data pembeli (hashed SHA-256).
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                            <button
+                                type="button"
+                                className="btn-clay btn-secondary"
+                                style={{ padding: '9px 18px', fontSize: '.85rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                                onClick={handleTestFacebook}
+                                disabled={testingFacebook}
+                            >
+                                {testingFacebook ? '⏳ Mengirim Test Event...' : '🧪 Test Kirim Event ke Meta Events Manager'}
+                            </button>
+                            <span style={{ fontSize: '.78rem', color: 'var(--muted)' }}>
+                                Buka tab <strong>"Uji peristiwa" (Test Events)</strong> di Meta Events Manager untuk melihat event real-time.
+                            </span>
                         </div>
                     </div>
                 )}
