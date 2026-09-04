@@ -15,7 +15,7 @@ function MetaPixelContent({ pixelId }) {
         if (typeof window.fbq === 'function') {
             window.fbq('track', 'PageView');
 
-            if (pathname === '/checkout') {
+            if (pathname === '/checkout' || pathname === '/kelaszoomdk/checkout') {
                 window.fbq('track', 'AddToCart');
             }
         }

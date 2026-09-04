@@ -1,13 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import StatCard from './StatCard';
 
 const PLATFORMS = [
+    { name: 'FB PRO', color: '#0866ff', emoji: '💰' },
     { name: 'TikTok', color: '#010101', emoji: '🎵' },
     { name: 'Instagram', color: '#E1306C', emoji: '📸' },
     { name: 'YouTube', color: '#FF0000', emoji: '▶️' },
     { name: 'Facebook', color: '#1877F2', emoji: '👍' },
-    { name: 'FB PRO', color: '#0866ff', emoji: '💰' },
 ];
 
 /**
@@ -18,6 +19,7 @@ const PLATFORMS = [
 export default function HeroSection({ pricing }) {
     const [statsVisible, setStatsVisible] = useState(false);
     const statsRef = useRef(null);
+    const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
 
     // Smart source detection: auto-detect platform from URL params, referer, UA
     useEffect(() => {
@@ -68,14 +70,14 @@ export default function HeroSection({ pricing }) {
 
     return (
         <section className="hero">
-            {/* Wool blobs */}
+            {/* Ambient Background Blobs */}
             <div className="wool-blob wool-blob-1" />
             <div className="wool-blob wool-blob-2" />
             <div className="wool-blob wool-blob-3" />
 
             <div className="hero-badge" style={{ position: 'relative', zIndex: 1 }}>
                 <span className="hero-badge-dot" />
-                🔥 Batch 6 Dibuka · Tersisa <strong>&nbsp;{pricing.seatTersisa} dari {pricing.seatTotal} Seat&nbsp;</strong>
+                🔥 {pricing.badgeText || 'Batch 6 Dibuka'} · Tersisa <strong>&nbsp;{pricing.seatTersisa} dari {pricing.seatTotal} Slot&nbsp;</strong>
             </div>
 
             <h1 className="clay-headline" style={{ position: 'relative', zIndex: 1, lineHeight: 1.15, marginBottom: '20px' }}>
@@ -84,12 +86,27 @@ export default function HeroSection({ pricing }) {
             </h1>
 
             <p className="hero-sub" style={{ position: 'relative', zIndex: 1 }}>
-                Kuasai cara bikin video viral faceless (tanpa wajah) dengan AI. Monetisasi dari FB PRO, endorse & jasa konten — cukup modal HP.
+                Formula praktis bikin konten faceless (tanpa rekam wajah) dengan AI. Monetisasi dari FB PRO & endorse — <strong>cukup modal HP dari rumah</strong>.
             </p>
 
             <div className="hero-btns" style={{ position: 'relative', zIndex: 1 }}>
-                <a href="#pricing" className="btn-clay btn-primary btn-pulse">⚡ Amankan Slot Batch 6 →</a>
-                <a href="#modules" className="btn-clay btn-secondary">📺 Intip Modul Video</a>
+                <Link
+                    href="/checkout"
+                    prefetch={false}
+                    className="btn-clay btn-primary btn-pulse"
+                >
+                    ⚡ Daftar Sekarang — {fmtRp(pricing.hargaPromo)}
+                </Link>
+                <a href="#hasil" className="btn-clay btn-secondary">
+                    📺 Lihat Bukti & Modul ↓
+                </a>
+            </div>
+
+            {/* Quick Trust Highlights */}
+            <div className="hero-trust-pills" style={{ position: 'relative', zIndex: 1 }}>
+                <span className="hero-trust-pill">⚡ Akses Langsung Dikirim</span>
+                <span className="hero-trust-pill">📱 Cukup Modal HP</span>
+                <span className="hero-trust-pill">🛡️ Garansi Uang Kembali</span>
             </div>
 
             {/* Stats */}
@@ -110,7 +127,7 @@ export default function HeroSection({ pricing }) {
                 <div className="trust-logos">
                     {PLATFORMS.map(p => (
                         <div key={p.name} className="trust-badge" style={{ '--p-color': p.color }}>
-                            {p.name}
+                            <span>{p.emoji}</span> {p.name}
                         </div>
                     ))}
                 </div>

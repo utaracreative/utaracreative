@@ -58,21 +58,6 @@ export default function ZoomCheckoutPage() {
                 }
             })
             .catch(() => {});
-
-        // Track InitiateCheckout on page view
-        if (typeof window !== 'undefined') {
-            const t = setTimeout(() => {
-                if (window.fbq) {
-                    window.fbq('track', 'InitiateCheckout', {
-                        content_name: PRODUCT_NAME,
-                        currency: 'IDR',
-                        value: PRODUCT_AMOUNT,
-                        num_items: 1,
-                    });
-                }
-            }, 500);
-            return () => clearTimeout(t);
-        }
     }, []);
 
     const handleSubmit = async e => {
@@ -99,6 +84,16 @@ export default function ZoomCheckoutPage() {
             return;
         }
 
+        // Track InitiateCheckout saat orang sudah klik order
+        if (typeof window !== 'undefined' && window.fbq) {
+            window.fbq('track', 'InitiateCheckout', {
+                content_name: PRODUCT_NAME,
+                currency: 'IDR',
+                value: PRODUCT_AMOUNT,
+                num_items: 1,
+            });
+        }
+
         setLoading(true);
         try {
             const res = await fetch('/api/orders', {
@@ -116,15 +111,6 @@ export default function ZoomCheckoutPage() {
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan. Silakan coba lagi.');
-
-            // Track AddPaymentInfo on successful submit
-            if (typeof window !== 'undefined' && window.fbq) {
-                window.fbq('track', 'AddPaymentInfo', {
-                    content_name: PRODUCT_NAME,
-                    currency: 'IDR',
-                    value: PRODUCT_AMOUNT,
-                });
-            }
 
             router.push(`/payment/${data.orderId}`);
         } catch (err) {

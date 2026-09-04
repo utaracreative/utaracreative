@@ -78,21 +78,6 @@ export default function CheckoutPage() {
                 }));
             })
             .catch(() => { });
-
-        // Track InitiateCheckout on page view
-        if (typeof window !== 'undefined') {
-            const t = setTimeout(() => {
-                if (window.fbq) {
-                    window.fbq('track', 'InitiateCheckout', {
-                        content_name: 'Kelas Dunia Konten Batch 6',
-                        currency: 'IDR',
-                        value: 149000,
-                        num_items: 1,
-                    });
-                }
-            }, 500);
-            return () => clearTimeout(t);
-        }
     }, []);
 
     const fmtRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -129,6 +114,16 @@ export default function CheckoutPage() {
             return;
         }
 
+        // Track InitiateCheckout saat orang sudah klik order (data valid)
+        if (typeof window !== 'undefined' && window.fbq) {
+            window.fbq('track', 'InitiateCheckout', {
+                content_name: pricing.namaKelas || 'Kelas AI Konten Viral + FB PRO',
+                currency: 'IDR',
+                value: pricing.hargaPromo || 149000,
+                num_items: 1,
+            });
+        }
+
         setLoading(true);
         try {
             const res = await fetch('/api/orders', {
@@ -146,15 +141,6 @@ export default function CheckoutPage() {
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan. Silakan coba lagi.');
-
-            // Track AddPaymentInfo on successful submit
-            if (typeof window !== 'undefined' && window.fbq) {
-                window.fbq('track', 'AddPaymentInfo', {
-                    content_name: pricing.namaKelas || 'Kelas Dunia Konten Batch 6',
-                    currency: 'IDR',
-                    value: pricing.hargaPromo || 149000,
-                });
-            }
 
             router.push(`/payment/${data.orderId}`);
         } catch (err) {
